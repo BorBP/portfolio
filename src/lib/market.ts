@@ -8,9 +8,11 @@ interface StallOrder {
   total: number
 }
 
+export const shipsFree = (subtotal: number): boolean => subtotal >= FREE_SHIPPING_FROM
+
 export function stallOrder(price: number, quantity: number): StallOrder {
   const subtotal = price * quantity
-  const shipping = quantity > 0 && subtotal < FREE_SHIPPING_FROM ? SHIPPING_FEE : 0
+  const shipping = quantity > 0 && !shipsFree(subtotal) ? SHIPPING_FEE : 0
   return { subtotal, shipping, total: subtotal + shipping }
 }
 

@@ -1,10 +1,13 @@
 import { perimeterNotice, type Notice } from '@/lib/alerts'
-import { clampToField, isInside, type Point } from '@/lib/fence'
+import { clampToField, exitPoint, isInside, type Point } from '@/lib/fence'
+import { EASE_IN_OUT, move, stop } from '@/scripts/motion'
 
 const WIDTH = 900
 const HEIGHT = 600
 const MARGIN = 40
 const STEP = 24
+// Menos que esto entre apretar y soltar es un toque, no un arrastre.
+const TAP = 6
 const LOG_SIZE = 3
 
 const messages: Record<Notice, (id: string) => string> = {
@@ -38,6 +41,7 @@ export function mountHerd(root: HTMLElement): void {
     item.textContent = text
     if (alert) item.dataset.alert = ''
     log!.prepend(item)
+    move(item, { opacity: [0, 1], translate: ['0 -0.4rem', '0 0'] }, 200)
     while (log!.children.length > LOG_SIZE) log!.lastElementChild?.remove()
   }
 
@@ -58,6 +62,18 @@ export function mountHerd(root: HTMLElement): void {
     reset!.hidden = animals.every((each) => each.inside)
   }
 
+  /** Lo lleva a otro punto mostrando el recorrido, en unidades del dibujo. */
+  function walk(animal: Animal, to: Point) {
+    const [x, y] = animal.at
+    place(animal, to)
+    settle(animal)
+    const [dx, dy] = [x - animal.at[0], y - animal.at[1]]
+    if (dx || dy) move(animal.node, { translate: [`${dx}px ${dy}px`, '0px 0px'] }, 420, EASE_IN_OUT)
+  }
+
+  // Alternativa a arrastrar: WCAG 2.5.7 pide llegar a lo mismo con un solo toque.
+  const otherSide = (animal: Animal) => (animal.inside ? exitPoint(animal.at) : animal.start)
+
   function toField(event: PointerEvent): Point {
     const matrix = svg!.getScreenCTM()?.inverse()
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix)
@@ -66,27 +82,44 @@ export function mountHerd(root: HTMLElement): void {
 
   for (const animal of animals) {
     let grab: Point | null = null
+    let finger = -1
+    let pressed: Point = animal.at
 
     animal.node.addEventListener('pointerdown', (event) => {
+      if (grab || event.button !== 0) return
+      finger = event.pointerId
+      stop(animal.node)
       const [x, y] = toField(event)
       grab = [x - animal.at[0], y - animal.at[1]]
+      pressed = animal.at
       animal.node.setPointerCapture(event.pointerId)
       animal.node.parentNode?.appendChild(animal.node)
     })
     animal.node.addEventListener('pointermove', (event) => {
-      if (!grab) return
+      if (!grab || event.pointerId !== finger) return
       const [x, y] = toField(event)
       place(animal, [x - grab[0], y - grab[1]])
     })
-    const release = () => {
-      if (!grab) return
+    const release = (event: PointerEvent) => {
+      if (!grab || event.pointerId !== finger) return
       grab = null
-      settle(animal)
+      const moved = Math.hypot(animal.at[0] - pressed[0], animal.at[1] - pressed[1])
+      if (event.type === 'pointerup' && moved < TAP) walk(animal, otherSide(animal))
+      else settle(animal)
     }
     animal.node.addEventListener('pointerup', release)
     animal.node.addEventListener('pointercancel', release)
 
     animal.node.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        if (event.repeat) return
+        // Con teclado la respuesta es inmediata, sin recorrido.
+        stop(animal.node)
+        place(animal, otherSide(animal))
+        settle(animal)
+        return
+      }
       const moves: Record<string, Point> = {
         ArrowLeft: [-STEP, 0],
         ArrowRight: [STEP, 0],
@@ -102,10 +135,7 @@ export function mountHerd(root: HTMLElement): void {
   }
 
   reset.addEventListener('click', () => {
-    for (const animal of animals) {
-      place(animal, animal.start)
-      settle(animal)
-    }
+    for (const animal of animals) walk(animal, animal.start)
     reset.hidden = true
   })
 }

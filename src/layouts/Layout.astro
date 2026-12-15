@@ -23,6 +23,7 @@ const shareImage = Astro.site && image && new URL(image, Astro.site)
     <meta name="description" content={description} />
     <meta name="theme-color" content="#151a12" />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <Font cssVariable="--font-manrope" preload />
     <slot name="head" />
 

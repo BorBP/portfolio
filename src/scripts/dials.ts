@@ -1,3 +1,5 @@
+import { swap } from '@/scripts/motion'
+
 type Table = Record<string, { changed: string | null; values: Record<string, { value: number; angle: number }> }>
 
 export function mountDials(root: HTMLElement): void {
@@ -13,7 +15,7 @@ export function mountDials(root: HTMLElement): void {
       if (!reading) continue
       dial.querySelector<SVGGElement>('.needle')?.style.setProperty('--angle', `${reading.angle}deg`)
       const value = dial.querySelector('[data-value]')
-      if (value) value.textContent = String(reading.value)
+      if (value) swap(value, String(reading.value))
       dial.toggleAttribute('data-changed', entry.changed === param)
     }
   }

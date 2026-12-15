@@ -51,8 +51,8 @@ const awning = `M0 10h300v52${Array.from({ length: 6 }, () => 'a25 18 0 0 1-50 0
                 <dt>Subtotal</dt>
                 <dd data-subtotal>{formatPesos(order.subtotal)}</dd>
               </div>
-              <div>
-                <dt>Despacho</dt>
+              <div class="shipping">
+                <dt data-shipping-label>Despacho</dt>
                 <dd data-shipping>{formatPesos(order.shipping)}</dd>
               </div>
               <div class="sum">
@@ -188,6 +188,15 @@ const awning = `M0 10h300v52${Array.from({ length: 6 }, () => 'a25 18 0 0 1-50 0
   .receipt dd {
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
+  }
+
+  .shipping {
+    transition: color 200ms ease;
+  }
+
+  .stall[data-free] .shipping {
+    color: var(--moss);
+    font-weight: 600;
   }
 
   .sum {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { PERIMETER_COOLDOWN_MS, perimeterNotice } from '@/lib/alerts'
 import { changedParameter, dialAngle, VARIANTS } from '@/lib/dials'
-import { clampToField, FENCE, isInside } from '@/lib/fence'
+import { clampToField, exitPoint, FENCE, isInside } from '@/lib/fence'
 import { openKitchen } from '@/lib/kitchen'
-import { FREE_SHIPPING_FROM, formatPesos, SHIPPING_FEE, stallOrder } from '@/lib/market'
+import { FREE_SHIPPING_FROM, formatPesos, SHIPPING_FEE, shipsFree, stallOrder } from '@/lib/market'
 
 describe('openKitchen', () => {
   it('creates an order the first time a key arrives', () => {
@@ -59,6 +59,23 @@ describe('isInside', () => {
   })
 })
 
+describe('exitPoint', () => {
+  it('leaves the fence from every animal of the drawing and stays on the field', () => {
+    for (const point of [
+      [330, 300],
+      [418, 236],
+      [560, 300],
+      [430, 392],
+      [620, 200],
+    ] as const)
+      expect(isInside(clampToField(exitPoint(point), 900, 600, 40)), String(point)).toBe(false)
+  })
+
+  it('still finds a way out from the exact center', () => {
+    expect(isInside(exitPoint([450, 300]))).toBe(false)
+  })
+})
+
 describe('clampToField', () => {
   it('pulls a point back inside the margins', () => {
     expect(clampToField([-50, 700], 900, 600, 40)).toEqual([40, 560])
@@ -95,6 +112,14 @@ describe('stallOrder', () => {
 
   it('charges nothing for an empty stall', () => {
     expect(stallOrder(26_900, 0)).toEqual({ subtotal: 0, shipping: 0, total: 0 })
+  })
+})
+
+describe('shipsFree', () => {
+  it('starts exactly at the threshold', () => {
+    expect(shipsFree(FREE_SHIPPING_FROM - 1)).toBe(false)
+    expect(shipsFree(FREE_SHIPPING_FROM)).toBe(true)
+    expect(shipsFree(0)).toBe(false)
   })
 })
 

@@ -34,3 +34,15 @@ export function clampToField([x, y]: Point, width: number, height: number, margi
     Math.min(height - margin, Math.max(margin, y)),
   ]
 }
+
+const CENTER: Point = [450, 300]
+
+/** Primer punto libre fuera del cerco, alejándose del centro y con aire para que se note la salida. */
+export function exitPoint([x, y]: Point, clearance = 72): Point {
+  const distance = Math.hypot(x - CENTER[0], y - CENTER[1])
+  // Justo en el centro no hay dirección: sale hacia la derecha.
+  const [ux, uy] = distance ? [(x - CENTER[0]) / distance, (y - CENTER[1]) / distance] : [1, 0]
+  let travel = 0
+  while (isInside([x + ux * travel, y + uy * travel])) travel += 8
+  return [x + ux * (travel + clearance), y + uy * (travel + clearance)]
+}

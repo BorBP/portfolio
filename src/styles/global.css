@@ -14,6 +14,7 @@
   --raspberry: #b3164a;
 
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --header: 5.5rem;
   --section: clamp(6rem, 12vw, 11rem);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -26,9 +27,16 @@
 
 html {
   scroll-behavior: smooth;
+  /* Alto del menú fijo: lo que recibe el foco nunca queda debajo. */
+  scroll-padding-top: var(--header);
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+/* Con teclado se salta directo: un desplazamiento suave deja el foco fuera de la vista. */
+html:has(:focus-visible) {
+  scroll-behavior: auto;
 }
 
 body {
@@ -73,7 +81,8 @@ h2 {
   font-size: clamp(2.75rem, 7vw, 6rem);
 }
 
-p {
+p,
+dd {
   text-wrap: pretty;
 }
 
@@ -147,8 +156,32 @@ main:focus {
     transform 160ms var(--ease-out);
 }
 
-.button:active {
+/* Acción de una demo: deja el verde lima solo para leer el caso. */
+.button.solid {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.button:not(:disabled):active {
   transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* El contraste forzado borra fondos y sombras: sin borde, un botón parece texto. */
+@media (forced-colors: active) {
+  .button {
+    border: 1px solid;
+  }
+}
+
+/* Las secciones ya traen su propio aire arriba; no necesitan el margen del menú. */
+section[id],
+footer[id] {
+  scroll-margin-top: calc(var(--header) * -1);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -156,6 +189,19 @@ main:focus {
     background: var(--ink);
     color: var(--paper);
   }
+
+  .button.solid:not(:disabled):hover {
+    background: var(--moss);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip {
