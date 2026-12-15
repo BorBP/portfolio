@@ -2,8 +2,8 @@
 title: GeoCattle
 order: 2
 year: 2026
-kind: Supervisión ganadera multipredio con telemetría LoRa y modo espejo
-lead: Geocercas en PostGIS, recepción de collares por radio LoRa o USB y un modo espejo que deja operar la web sin exponer la base del campo.
+kind: Supervisión de ganado con collares GPS
+lead: Muestra dónde está el ganado y sigue funcionando en el campo aunque se corte internet. La web consulta y propone cambios sin exponer la base del predio.
 role: Modo espejo, API, reportes y registro de collares por USB
 team: Dos personas (más del 80% de los commits son míos)
 status: Prototipo funcional con ensayo físico LoRa P2P y suite QA en PostGIS

@@ -50,8 +50,11 @@ export function rangesOverlap(aFrom: number, aTo: number | null, bFrom: number, 
   return aFrom < endB && bFrom < endA
 }
 
-export function formatSpanHour(hour: number | null): string {
-  return hour === null ? '∞' : `${String(hour).padStart(2, '0')}:00`
+const clock = (hour: number) => `${String(hour).padStart(2, '0')}:00`
+
+/** El intervalo [from, to) dicho en palabras. */
+export function spanLabel(fromHour: number, toHour: number | null): string {
+  return toHour === null ? `desde las ${clock(fromHour)}` : `de ${clock(fromHour)} a ${clock(toHour)}`
 }
 
 export function createGeoCattleDemo(): GeoCattleState {
@@ -78,7 +81,7 @@ export function assignCollar(
         ok: false,
         status: 403,
         assignments: state.assignments,
-        message: '403 · Este cambio se registra en el PC del campo (rol geocattle_app solo lectura).',
+        message: 'Rechazado (403). Los collares se cambian solo en el PC del campo.',
       },
     }
   }
@@ -107,7 +110,7 @@ export function assignCollar(
         status: 409,
         assignments: state.assignments,
         conflictWith: conflict,
-        message: `409 · Exclusión btree_gist: ${collar} sigue vigente con ${conflict.animal} en [${formatSpanHour(conflict.fromHour)}, ${formatSpanHour(conflict.toHour)}).`,
+        message: `Rechazado (409). ${collar} sigue en ${conflict.animal} ${spanLabel(conflict.fromHour, conflict.toHour)}. Primero hay que cerrar esa asignación.`,
       },
     }
   }
@@ -121,7 +124,7 @@ export function assignCollar(
       ok: true,
       status: 201,
       assignments: nextAssignments,
-      message: `201 · Vigencia anterior cerrada en ${formatSpanHour(fromHour)} y ${collar} reasignado a ${animal}.`,
+      message: `Listo (201). ${collar} está en ${animal} ${spanLabel(fromHour, null)} y la asignación anterior quedó cerrada.`,
     },
   }
 }
@@ -135,7 +138,7 @@ export function queueHealthProposal(state: GeoCattleState): { state: GeoCattleSt
         ok: true,
         status: 201,
         assignments: state.assignments,
-        message: '201 · Propuesta sanitaria guardada directo en PostgreSQL del campo.',
+        message: 'Listo (201). La propuesta sanitaria se guardó directo en el PC del campo.',
       },
     }
   }
@@ -148,7 +151,7 @@ export function queueHealthProposal(state: GeoCattleState): { state: GeoCattleSt
       ok: true,
       status: 202,
       assignments: state.assignments,
-      message: `202 · Propuesta encolada en mirror_outbox (${nextOutbox} pendiente${nextOutbox === 1 ? '' : 's'}) hasta sincronizar con el campo.`,
+      message: 'En espera (202). La propuesta se guardará cuando el PC del campo la reciba y la aplique.',
     },
   }
 }

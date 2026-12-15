@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assignCollar, createGeoCattleDemo, queueHealthProposal, rangesOverlap, setMirrorMode } from '@/lib/geocattle'
+import { assignCollar, createGeoCattleDemo, queueHealthProposal, rangesOverlap, setMirrorMode, spanLabel } from '@/lib/geocattle'
 
 describe('rangesOverlap', () => {
   it('treats half-open boundaries [a, b) and [b, c) as non-overlapping', () => {
@@ -11,6 +11,13 @@ describe('rangesOverlap', () => {
     expect(rangesOverlap(8, null, 12, null)).toBe(true)
     expect(rangesOverlap(8, 14, 12, 16)).toBe(true)
     expect(rangesOverlap(8, 12, 10, null)).toBe(true)
+  })
+})
+
+describe('spanLabel', () => {
+  it('says open and closed spans in plain words', () => {
+    expect(spanLabel(8, null)).toBe('desde las 08:00')
+    expect(spanLabel(8, 12)).toBe('de 08:00 a 12:00')
   })
 })
 
@@ -27,6 +34,7 @@ describe('assignCollar', () => {
     expect(result.ok).toBe(false)
     expect(result.status).toBe(409)
     expect(result.conflictWith?.animal).toBe('VAL-09-01')
+    expect(result.message).toContain('Primero hay que cerrar esa asignación')
     expect(state.assignments).toHaveLength(1)
   })
 
