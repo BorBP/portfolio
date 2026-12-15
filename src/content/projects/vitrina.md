@@ -9,7 +9,7 @@ status: Prototipo con locales, pagos y ventas de muestra
 stack: [Next.js, Supabase, TypeScript, Tailwind CSS, Vitest]
 cover: ../../assets/projects/vitrina.png
 coverAlt: Portada de Vitrina Araucanía con una foto de un puesto de cestería del mercado de Temuco
-privateRepo: true
+repo: https://github.com/BorBP/vitrina-araucania-digital
 ---
 
 ## Qué hace

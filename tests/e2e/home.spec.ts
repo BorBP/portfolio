@@ -109,7 +109,7 @@ test('every internal link and anchor leads somewhere', async ({ page, request })
 test('private projects never link to their repository', async ({ page }) => {
   await page.goto('/')
   const privateProjects = page.locator('article', { hasText: 'Repositorio privado' })
-  await expect(privateProjects).toHaveCount(2)
+  await expect(privateProjects).toHaveCount(1)
   await expect(privateProjects.locator('a[href*="github.com"]')).toHaveCount(0)
 })
 
