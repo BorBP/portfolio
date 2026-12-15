@@ -283,20 +283,31 @@ test('the tickets strip stays accessible after adding orders', async ({ page }) 
   expect(violations).toEqual([])
 })
 
-test('a swipe over the pasture scrolls the page on touch screens', async ({ page }) => {
-  test.skip(!test.info().project.use.hasTouch, 'solo pantallas táctiles')
-  await page.goto('/')
-  const field = page.locator('[data-herd] svg')
-  await field.scrollIntoViewIfNeeded()
-  const box = (await field.boundingBox())!
+/** Desliza el dedo 300 px hacia arriba desde un punto del elemento y devuelve cuánto bajó la página. */
+async function swipeUp(page: Page, selector: string, fx: number, fy: number): Promise<number> {
+  const target = page.locator(selector)
+  await target.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const box = (await target.boundingBox())!
   const before = await page.evaluate(() => scrollY)
   const session = await page.context().newCDPSession(page)
-  // Comienza en una esquina del potrero, lejos de los animales.
-  await session.send('Input.synthesizeScrollGesture', {
-    x: Math.round(box.x + box.width * 0.06),
-    y: Math.round(box.y + box.height * 0.9),
-    yDistance: -300,
-    gestureSourceType: 'touch',
-  })
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 100)
+  const x = box.x + box.width * fx
+  let y = box.y + box.height * fy
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  for (let step = 0; step < 15; step++) {
+    y -= 20
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] })
+    await page.waitForTimeout(16)
+  }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await page.waitForTimeout(500)
+  return (await page.evaluate(() => scrollY)) - before
+}
+
+test('a swipe over the pasture scrolls the page on touch screens', async ({ page }) => {
+  test.skip(!test.info().project.use.hasTouch, 'solo pantallas táctiles')
+  await page.goto('/', { waitUntil: 'networkidle' })
+  // Control: si esto falla, el navegador de la prueba no desplaza con toques y el potrero no tiene culpa.
+  expect(await swipeUp(page, '#proyectos > .head', 0.5, 0.5), 'control: texto sin demo').toBeGreaterThan(100)
+  // En una esquina del potrero, lejos de los animales, que sí capturan el dedo.
+  expect(await swipeUp(page, '[data-herd] svg', 0.06, 0.9), 'potrero').toBeGreaterThan(100)
 })
