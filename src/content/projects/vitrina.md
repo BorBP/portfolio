@@ -10,6 +10,7 @@ stack: [Next.js, Supabase, TypeScript, Tailwind CSS, Vitest]
 cover: ../../assets/projects/vitrina.png
 coverAlt: Portada de Vitrina Araucanía con una foto de un puesto de cestería del mercado de Temuco
 repo: https://github.com/BorBP/vitrina-araucania-digital
+demo: https://vitrina-araucania.vercel.app
 ---
 
 ## Qué hace

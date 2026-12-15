@@ -11,6 +11,7 @@ stack: [Django, Channels, React, Vite, Leaflet, SQLite]
 cover: ../../assets/projects/camport.png
 coverAlt: Mapa de Camport con cinco animales dentro de un perímetro y sus signos vitales en una lista
 repo: https://github.com/BorBP/Proyecto-Integrado-Camport
+demo: https://camport-demo.vercel.app
 ---
 
 ## Qué hace

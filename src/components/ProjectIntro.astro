@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { project } = Astro.props
-const { title, kind, year, lead, role, stack, repo, privateRepo } = project.data
+const { title, kind, year, lead, role, stack, repo, privateRepo, demo } = project.data
 ---
 
 <div class="intro">
@@ -26,6 +26,7 @@ const { title, kind, year, lead, role, stack, repo, privateRepo } = project.data
   </dl>
   <div class="links">
     <a class="button" href={withBase(`/proyectos/${project.id}/`)}>Leer el caso<span class="sr-only"> de {title}</span></a>
+    {demo && <a class="code" href={demo}>Probar la demo<span class="sr-only"> de {title}</span></a>}
     {repo && <a class="code" href={repo}>Código en GitHub</a>}
     {privateRepo && <span class="note">Repositorio privado</span>}
   </div>

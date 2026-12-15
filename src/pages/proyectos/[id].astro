@@ -22,7 +22,7 @@ interface Props {
 }
 
 const { project, next } = Astro.props
-const { title, kind, year, lead, role, team, status, stack, cover, coverAlt, repo, privateRepo } = project.data
+const { title, kind, year, lead, role, team, status, stack, cover, coverAlt, repo, privateRepo, demo } = project.data
 const { Content } = await render(project)
 ---
 
@@ -55,6 +55,14 @@ const { Content } = await render(project)
             <dt>Hecho con</dt>
             <dd>{stack.join(', ')}</dd>
           </div>
+          {
+            demo && (
+              <div>
+                <dt>Demo</dt>
+                <dd><a href={demo}>Probar la demo</a></dd>
+              </div>
+            )
+          }
           <div>
             <dt>Código</dt>
             <dd>{repo ? <a href={repo}>Ver en GitHub</a> : privateRepo ? 'Repositorio privado' : 'No publicado'}</dd>
