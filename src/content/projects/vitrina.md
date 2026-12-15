@@ -36,4 +36,4 @@ Dejé 83 pruebas unitarias. Algunas ejecutan el código SQL real dentro de la pr
 
 ## Qué falta
 
-Publicarlo. Los locales, las ventas y los pagos son de muestra: ningún artesano real lo usa todavía.
+Que lo usen artesanos reales. Hoy es una [demo pública](https://vitrina-araucania.vercel.app) y los locales, las ventas y los pagos son de muestra.
