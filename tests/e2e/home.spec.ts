@@ -219,6 +219,19 @@ test('the CV downloads as a one-page PDF', async ({ request }) => {
   expect(body.match(/\/Type\s*\/Page[^s]/g)).toHaveLength(1)
 })
 
+test('the public CV keeps its section order and hides the phone', async ({ page }) => {
+  await page.goto('/cv/')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'Perfil',
+    'Formación',
+    'Proyectos',
+    'Habilidades',
+    'Otras actividades',
+  ])
+  await expect(page.locator('[data-phone]')).toBeHidden()
+  expect(await page.content()).not.toMatch(/\+?56\s?9[\s\d]{8,}/)
+})
+
 test('the fixed navigation fits in the viewport', async ({ page, viewport }) => {
   await page.goto('/')
   const nav = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!
@@ -233,45 +246,55 @@ test('the 404 page leads back home', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Boris Baier')
 })
 
+/** Cuenta dentro del navegador los píxeles magenta de un recorte, sin traer la imagen completa a Node. */
+async function countMagenta(page: Page, clip: { x: number; y: number; width: number; height: number }): Promise<number> {
+  const png = await page.screenshot({ clip })
+  return page.evaluate(async (data) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+    const canvas = new OffscreenCanvas(image.width, image.height)
+    const context = canvas.getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const pixels = context.getImageData(0, 0, image.width, image.height).data
+    let count = 0
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] === 255 && pixels[i + 1] === 0 && pixels[i + 2] === 255) count++
+    }
+    return count
+  }, png.toString('base64'))
+}
+
 // Que las ramas tapen parte del nombre es a propósito; la prueba evita que una palabra desaparezca.
-test('the branches never swallow a word of the name', async ({ page }) => {
-  test.skip(test.info().project.name !== 'desktop', 'recorre sus propios anchos')
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  const sizes = [
-    [1920, 1080],
-    [1440, 900],
-    [1280, 720],
-    [1024, 768],
-    [820, 1180],
-    [390, 844],
-    [320, 640],
-  ] as const
-  for (const [width, height] of sizes) {
+for (const [width, height] of [
+  [1920, 1080],
+  [1440, 900],
+  [1280, 720],
+  [1024, 768],
+  [820, 1180],
+  [390, 844],
+  [320, 640],
+] as const) {
+  test(`the branches never swallow a word of the name at ${width}px`, async ({ page }) => {
+    test.skip(test.info().project.name !== 'desktop', 'fija su propio ancho')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width, height })
     await page.goto('/', { waitUntil: 'networkidle' })
     const words = page.locator('#inicio .word')
     for (let i = 0; i < (await words.count()); i++) {
       const word = words.nth(i)
+      const text = await word.textContent()
       await word.evaluate((node: HTMLElement) => (node.style.color = '#ff00ff'))
       const box = (await word.boundingBox())!
       const clip = { x: box.x, y: Math.max(0, box.y), width: box.width, height: box.height }
-      const count = async () =>
-        (await decode(page, await page.screenshot({ clip }))).reduce(
-          (sum, _, index, data) =>
-            index % 4 === 0 && data[index] === 255 && data[index + 1] === 0 && data[index + 2] === 255 ? sum + 1 : sum,
-          0,
-        )
-      const visible = await count()
+      const visible = await countMagenta(page, clip)
       const style = await page.addStyleTag({ content: '#inicio .trees{visibility:hidden!important}' })
-      const total = await count()
+      const total = await countMagenta(page, clip)
       await style.evaluate((node) => (node as Element).remove())
       await word.evaluate((node: HTMLElement) => (node.style.color = ''))
-      const hidden = 1 - visible / total
-      console.log(width, await word.textContent(), hidden.toFixed(2))
-      expect(hidden, `${width}px, ${await word.textContent()}`).toBeLessThanOrEqual(0.65)
+      expect(total, `${text} se dibuja`).toBeGreaterThan(0)
+      expect(1 - visible / total, `${text} tapado`).toBeLessThanOrEqual(0.65)
     }
-  }
-})
+  })
+}
 
 test('the tickets strip stays accessible after adding orders', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
