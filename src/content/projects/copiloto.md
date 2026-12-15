@@ -37,7 +37,7 @@ Revisar una contraseña es lento a propósito. En un ensayo, el servidor dejó p
 
 ## Cómo sé que funciona
 
-La última revisión pasó 152 pruebas unitarias, 106 comprobaciones contra PostgreSQL y 23 recorridos completos en el escritorio. También restauré un respaldo y comparé sus 22 tablas con el original.
+Cada cambio pasa 191 pruebas unitarias y 135 de integración contra PostgreSQL antes de entrar. La última revisión de seguridad sumó 23 recorridos completos en el escritorio. También restauré un respaldo y comparé sus 22 tablas con el original.
 
 ## Qué falta
 
