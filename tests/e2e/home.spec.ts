@@ -219,6 +219,19 @@ test('the CV downloads as a one-page PDF', async ({ request }) => {
   expect(body.match(/\/Type\s*\/Page[^s]/g)).toHaveLength(1)
 })
 
+test('the public CV keeps its section order and hides the phone', async ({ page }) => {
+  await page.goto('/cv/')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'Perfil',
+    'Formación',
+    'Proyectos',
+    'Habilidades',
+    'Otras actividades',
+  ])
+  await expect(page.locator('[data-phone]')).toBeHidden()
+  expect(await page.content()).not.toMatch(/\+?56\s?9[\s\d]{8,}/)
+})
+
 test('the fixed navigation fits in the viewport', async ({ page, viewport }) => {
   await page.goto('/')
   const nav = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!

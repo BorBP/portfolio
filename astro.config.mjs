@@ -15,5 +15,16 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['sans-serif'],
     },
+    {
+      // El CV usa pesos fijos: Chrome incrusta las fuentes variables como dibujos (Type 3)
+      // y algunos lectores de currículum no extraen bien ese texto.
+      provider: fontProviders.fontsource(),
+      name: 'Lato',
+      cssVariable: '--font-cv',
+      weights: [400, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Arial', 'sans-serif'],
+    },
   ],
 })

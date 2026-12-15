@@ -24,6 +24,7 @@ const shareImage = Astro.site && image && new URL(image, Astro.site)
     <meta name="theme-color" content="#151a12" />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <Font cssVariable="--font-manrope" preload />
+    <slot name="head" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CL" />

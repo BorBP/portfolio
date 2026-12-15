@@ -24,7 +24,8 @@ bun run dev
 - Datos personales, formación y créditos: `src/data/profile.ts`.
 - Proyectos: un Markdown por proyecto en `src/content/projects/`. El cuerpo es el caso de estudio que se publica en `/proyectos/<id>/`. El esquema está en `src/lib/project-schema.ts` y el build falla si falta un campo.
 - Un proyecto con `privateRepo: true` no puede llevar enlace a su código.
-- La lista de herramientas de "Sobre mí" y del CV sale del campo `stack` de cada proyecto.
+- La lista de herramientas de "Sobre mí" sale del campo `stack` de cada proyecto.
+- CV: `src/data/cv.ts`. Cada viñeta dice qué hizo Boris y con qué resultado; los conteos de pruebas se comprueban en la integración continua de cada repositorio antes de cambiarlos.
 - Después de cambiar datos que aparecen en el CV, vuelve a correr `bun run build && bun run cv`.
 
 ## Demos
@@ -56,6 +57,12 @@ El PDF del CV se genera en local y se versiona. Si cambian los datos del CV:
 
 ```bash
 SITE_URL=https://boris-baier.vercel.app bun run build && bun run cv
+```
+
+La versión pública no lleva teléfono. Para postular, imprime otra con teléfono fuera del repositorio:
+
+```bash
+CV_PHONE="+56 9 ..." CV_OUT=../CV-Boris-Baier.pdf bun run cv
 ```
 
 ## Créditos
