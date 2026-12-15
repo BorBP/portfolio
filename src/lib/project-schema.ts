@@ -15,4 +15,6 @@ export const projectFields = z.object({
   // Solo repositorios que un visitante sin sesión puede abrir.
   repo: z.url({ hostname: /^github\.com$/ }).optional(),
   privateRepo: z.boolean().default(false),
+  /** Sistema real en línea, no la recreación de la portada. */
+  demo: z.url({ protocol: /^https$/ }).optional(),
 })

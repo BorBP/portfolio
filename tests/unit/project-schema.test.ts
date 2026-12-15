@@ -15,4 +15,9 @@ describe('projectFields', () => {
   it('rejects repos outside GitHub', () => {
     expect(projectFields.safeParse({ ...valid, repo: 'https://example.com/a' }).success).toBe(false)
   })
+
+  it('accepts only https demos', () => {
+    expect(projectFields.safeParse({ ...valid, demo: 'https://demo.example.com' }).success).toBe(true)
+    expect(projectFields.safeParse({ ...valid, demo: 'http://demo.example.com' }).success).toBe(false)
+  })
 })

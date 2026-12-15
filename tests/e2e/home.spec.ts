@@ -113,6 +113,18 @@ test('private projects never link to their repository', async ({ page }) => {
   await expect(privateProjects.locator('a[href*="github.com"]')).toHaveCount(0)
 })
 
+test('projects with a live demo link to it from the list and from the case', async ({ page }) => {
+  const demos = { vitrina: 'https://vitrina-araucania.vercel.app', camport: 'https://camport-demo.vercel.app' }
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: /^Probar la demo/ })).toHaveCount(Object.keys(demos).length)
+  for (const [id, url] of Object.entries(demos)) {
+    await page.goto('/')
+    await expect(page.locator(`article a[href="${url}"]`)).toHaveCount(1)
+    await page.goto(`/proyectos/${id}/`)
+    await expect(page.locator('dl').getByRole('link', { name: 'Probar la demo' })).toHaveAttribute('href', url)
+  }
+})
+
 test('the skip link is the first stop and moves focus to the content', async ({ page }) => {
   await page.goto('/')
   await page.keyboard.press('Tab')
