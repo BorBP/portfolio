@@ -34,7 +34,7 @@ Necesita una sola cosa: agregar lecturas. Tiene una cuenta con ese único permis
 
 ## Qué cambié después
 
-La primera versión aceptaba conexiones sin identificar a nadie y tenía la clave secreta escrita en el código. En diciembre de 2026 actualicé el servidor a Django 5.2, migré la interfaz a Vite, moví la configuración fuera del código, cerré los permisos por rol y agregué 48 pruebas de backend con 92% de cobertura bajo integración continua.
+La primera versión aceptaba conexiones sin identificar a nadie y tenía la clave secreta escrita en el código. En diciembre de 2026 actualicé el servidor a Django 5.2, migré la interfaz a Vite, moví la configuración fuera del código, cerré los permisos por rol y agregué 53 pruebas de backend con 92% de cobertura bajo integración continua.
 
 ## Qué falta
 
