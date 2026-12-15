@@ -1,0 +1,86 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { withBase } from '@/lib/paths'
+
+interface Props {
+  project: CollectionEntry<'projects'>
+}
+
+const { project } = Astro.props
+const { title, kind, year, lead, role, stack, repo, privateRepo } = project.data
+---
+
+<div class="intro">
+  <p class="kind">{kind}, {year}</p>
+  <h3>{title}</h3>
+  <p class="lead">{lead}</p>
+  <dl>
+    <div>
+      <dt>Mi parte</dt>
+      <dd>{role}</dd>
+    </div>
+    <div>
+      <dt>Hecho con</dt>
+      <dd>{stack.join(', ')}</dd>
+    </div>
+  </dl>
+  <div class="links">
+    <a class="button" href={withBase(`/proyectos/${project.id}/`)}>Leer el caso de {title}</a>
+    {repo && <a class="code" href={repo}>Código en GitHub</a>}
+    {privateRepo && <span class="note">Repositorio privado</span>}
+  </div>
+</div>
+
+<style>
+  .intro {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    max-width: 36rem;
+  }
+
+  .kind,
+  dt,
+  .note {
+    color: var(--muted, var(--ink-soft));
+  }
+
+  h3 {
+    font-size: clamp(2.75rem, 6.4vw, 5.5rem);
+    letter-spacing: -0.055em;
+  }
+
+  .lead {
+    font-size: clamp(1.1875rem, 1.7vw, 1.375rem);
+    line-height: 1.45;
+  }
+
+  dl {
+    display: grid;
+    gap: 0.625rem;
+    margin-top: 0.25rem;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 1rem;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--rule, var(--line));
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .code {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+</style>

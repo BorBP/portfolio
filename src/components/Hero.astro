@@ -1,0 +1,239 @@
+---
+import { Picture } from 'astro:assets'
+import sky from '@/assets/hero/sky.jpg'
+import trees from '@/assets/hero/trees.webp'
+import Ridge from '@/components/Ridge.astro'
+import { profile } from '@/data/profile'
+import { withBase } from '@/lib/paths'
+
+// Las dos capas comparten tamaño y encuadre: si difieren, los árboles se separan del paisaje.
+const layer = {
+  formats: ['avif', 'webp'] as ['avif', 'webp'],
+  fallbackFormat: 'webp' as const,
+  widths: [900, 1440, 2160, 2880],
+  sizes: '(max-aspect-ratio: 3/2) 150vh, 100vw',
+  priority: true,
+}
+---
+
+<section id="inicio" aria-labelledby="titulo">
+  <Picture src={sky} alt="" pictureAttributes={{ class: 'sky' }} {...layer} />
+  <h1 id="titulo">
+    <span class="name">{profile.name.split(' ').map((word, index) => (index ? [' ', <span class="word">{word}</span>] : <span class="word">{word}</span>))}</span>
+    <span class="role">Desarrollador full stack en Temuco</span>
+  </h1>
+  <Picture
+    src={trees}
+    alt="Araucarias frente al volcán Llaima nevado y el lago Conguillío"
+    pictureAttributes={{ class: 'trees' }}
+    {...layer}
+  />
+  <div class="intro">
+    <p>Estudio Ingeniería en Informática en INACAP. Busco práctica o un puesto trainee.</p>
+    <div class="actions">
+      <a class="button" href="#proyectos">Ver proyectos</a>
+      <a class="button quiet" href={withBase(profile.cv)} download>Descargar CV</a>
+    </div>
+    <ul>
+      <li><a href={`mailto:${profile.email}`}>Correo</a></li>
+      <li><a href={profile.linkedin}>LinkedIn</a></li>
+      <li><a href={profile.github}>GitHub</a></li>
+    </ul>
+  </div>
+  <div class="ridge">
+    <Ridge color="var(--paper)" />
+  </div>
+</section>
+
+<style>
+  section {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    min-height: max(100svh, 44rem);
+    overflow: hidden;
+    background: var(--sky);
+    color: var(--paper);
+  }
+
+  section :global(.sky),
+  section :global(.trees) {
+    position: absolute;
+    inset: 0;
+  }
+
+  section :global(.trees) {
+    z-index: 2;
+  }
+
+  /* Oscurece el suelo para que el texto de abajo se lea sobre el follaje. */
+  section :global(.trees)::after {
+    content: '';
+    position: absolute;
+    inset: 38% 0 0;
+    background: linear-gradient(to top, rgb(12 18 10 / 0.92) 30%, rgb(12 18 10 / 0.78) 58%, transparent);
+  }
+
+  section :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  /* El nombre queda entre el cielo y los árboles; el rol, delante de todo. */
+  h1 {
+    display: contents;
+  }
+
+  .name {
+    z-index: 1;
+    grid-row: 1;
+    padding-top: clamp(4.5rem, 6.5svh, 5.5rem);
+    font-size: min(16vw, 19rem);
+    font-weight: 500;
+    letter-spacing: -0.065em;
+    line-height: 0.8;
+    /* Las ramas tapan la mitad baja de algunas letras: se lee el nombre y se siente la profundidad. */
+    text-align: center;
+    white-space: nowrap;
+    animation: rise 1.1s var(--ease-out) both;
+  }
+
+  .role,
+  .intro {
+    z-index: 3;
+    width: min(100%, 84rem);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .role {
+    grid-row: 3;
+    font-size: clamp(2rem, 4.4vw, 3.75rem);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .intro {
+    grid-row: 4;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.5rem 3rem;
+    align-items: end;
+    padding-block: 1rem clamp(6.5rem, 11vw, 12rem);
+  }
+
+  p {
+    grid-column: 1 / -1;
+    max-width: 34rem;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+  }
+
+  .actions,
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  ul {
+    gap: 0 1.75rem;
+  }
+
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    transition: color 160ms ease;
+  }
+
+  .quiet {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+    color: var(--paper);
+  }
+
+  .ridge {
+    position: absolute;
+    inset: auto 0 -1px;
+    z-index: 3;
+  }
+
+  section :focus-visible {
+    outline-color: var(--lime);
+  }
+
+  @media (hover: hover) {
+    li a:hover {
+      color: var(--lime);
+    }
+
+    .button:hover {
+      background: var(--paper);
+      color: var(--ink);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(22%);
+    }
+  }
+
+  @media (max-width: 52rem) {
+    section {
+      /* En pantallas angostas el texto necesita quedar sobre el follaje oscuro, bajo el horizonte. */
+      min-height: max(100svh, 48rem);
+    }
+
+    section :global(img) {
+      object-position: 70% 0;
+    }
+
+    section :global(.trees)::after {
+      inset-block-start: 38%;
+    }
+
+    .name {
+      padding-inline: var(--gutter);
+      /* Las dos líneas tienen que terminar antes de que el cielo se aclare hacia el horizonte. */
+      font-size: min(32vw, 11.5rem);
+      line-height: 0.86;
+      text-align: left;
+      white-space: normal;
+    }
+
+    .intro {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    section :global(img) {
+      object-position: 60% 0;
+    }
+  }
+
+  @media (max-width: 52rem) {
+    /* Según el alto de la pantalla el rol cae sobre el horizonte claro: la sombra viaja con el texto. */
+    .role {
+      position: relative;
+    }
+
+    .role::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -2.75rem calc(50% - 50vw) -100vh;
+      background: linear-gradient(transparent, rgb(12 18 10 / 0.86) 2.75rem);
+      pointer-events: none;
+    }
+  }
+</style>

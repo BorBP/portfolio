@@ -1,0 +1,202 @@
+---
+import { formatPesos } from '@/lib/market'
+
+// Productos y precios del catálogo de prueba de Copiloto (db/seeds/001_demo.sql).
+const orders = [
+  { items: [[3, 'Completo italiano', 2800], [1, 'Agua mineral', 1000]], note: 'Sin tomate' },
+  { items: [[2, 'Handroll de pollo', 3500], [1, 'Papas fritas', 2500]] },
+  { items: [[1, 'Sándwich de pollo', 3900], [1, 'Bebida 350 ml', 1200]], note: 'Para llevar' },
+  { items: [[4, 'Handroll vegetariano', 3300], [2, 'Salsa adicional', 500]] },
+] as const
+
+const tilts = [-2.5, 1.8, -1.2, 2.6]
+const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n, , price]) => sum + n * price, 0)
+---
+
+<div class="kitchen" data-kitchen>
+  <ol class="tickets" aria-label="Pedidos en la pantalla de cocina" tabindex="0">
+    {
+      orders.map((order, index) => (
+        <li class="ticket" data-ticket hidden={index > 0} style={`--tilt: ${tilts[index]}deg`}>
+          <p class="number">Pedido {index + 1}</p>
+          <ul>
+            {order.items.map(([quantity, name]) => (
+              <li>
+                {quantity} × {name}
+              </li>
+            ))}
+          </ul>
+          {'note' in order && <p class="note">{order.note}</p>}
+          <p class="total">
+            <span>Total</span> <strong>{formatPesos(total(order.items))}</strong>
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="panel">
+    <dl>
+      <div>
+        <dt>Envíos recibidos</dt>
+        <dd data-requests>1</dd>
+      </div>
+      <div>
+        <dt>Pedidos en cocina</dt>
+        <dd data-orders>1</dd>
+      </div>
+    </dl>
+    <div class="controls" data-controls hidden>
+      <button class="button" type="button" data-send>Enviar otra vez</button>
+      <button class="button outline" type="button" data-next>Nuevo pedido</button>
+    </div>
+    <p class="status" role="status" data-status>El pedido 1 llegó a cocina.</p>
+  </div>
+</div>
+
+<script>
+  import { mountKitchen } from '@/scripts/kitchen'
+
+  document.querySelectorAll<HTMLElement>('[data-kitchen]').forEach(mountKitchen)
+</script>
+
+<style>
+  .kitchen {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+  }
+
+  /* La barra metálica de la cocina, de borde a borde de la pantalla. */
+  .tickets {
+    position: relative;
+    display: flex;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    min-height: 22rem;
+    padding: 1.75rem var(--gutter) 1rem;
+    margin-inline: calc(50% - 50vw);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tickets::before {
+    content: '';
+    position: absolute;
+    inset: 0.75rem 0 auto;
+    height: 1.125rem;
+    border-block: 1px solid rgb(0 0 0 / 0.22);
+    background: linear-gradient(#e6e8e2, #a5aaa0 55%, #cfd2ca);
+  }
+
+  .ticket {
+    --zig: 9px;
+
+    position: relative;
+    flex: 0 0 clamp(14.5rem, 24vw, 17.5rem);
+    padding: 1.5rem 1.5rem 2rem;
+    background: #fff;
+    color: var(--ink);
+    rotate: var(--tilt);
+    transform-origin: 50% 0;
+    filter: drop-shadow(0 10px 14px rgb(40 30 10 / 0.16));
+    /* Borde dentado de papel de comanda. */
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--zig) * 2) 100%;
+  }
+
+  .ticket[hidden] {
+    display: none;
+  }
+
+  .number {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px dashed #c4c7bd;
+    font-size: 1.625rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .ticket ul {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .note {
+    margin-top: 0.5rem;
+    color: var(--rust);
+    font-weight: 600;
+  }
+
+  .total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed #c4c7bd;
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.25rem 2.5rem;
+    align-items: end;
+  }
+
+  .panel .status {
+    grid-column: 1 / -1;
+  }
+
+  dl {
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  dt {
+    color: var(--ink-soft);
+  }
+
+  dd {
+    font-size: clamp(3.5rem, 7vw, 5.5rem);
+    font-weight: 300;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  .outline {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+
+  .status {
+    max-width: 30rem;
+    min-height: 3.2em;
+  }
+
+  @media (max-width: 40rem) {
+    .panel {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    /* Desde la columna derecha hasta el borde de la pantalla. */
+    .tickets {
+      margin-inline: 0 calc((min(100vw, 84rem) - 100vw) / 2 - var(--gutter));
+      padding-left: 0;
+    }
+
+    .tickets::before {
+      left: -2rem;
+    }
+  }
+</style>

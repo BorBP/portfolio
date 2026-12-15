@@ -1,0 +1,129 @@
+---
+import Ridge from '@/components/Ridge.astro'
+import { profile } from '@/data/profile'
+import { withBase } from '@/lib/paths'
+---
+
+<footer id="contacto" aria-labelledby="contacto-titulo">
+  <Ridge
+    color="var(--night)"
+    phase={4}
+    trees={[
+      ['a', 210, 0.55],
+      ['c', 300, 0.8],
+      ['b', 1240, 0.62],
+      ['e', 1330, 0.85],
+      ['a', 1440, 0.45],
+    ]}
+  />
+  <div class="night">
+    <div class="wrap details">
+      <a class="mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <ul>
+        <li><a href={profile.linkedin}>LinkedIn</a></li>
+        <li><a href={profile.github}>GitHub</a></li>
+        <li><a href={withBase(profile.cv)} download>Descargar CV</a></li>
+      </ul>
+      <p><a href={withBase('/creditos/')}>Créditos de fotos y mapas</a></p>
+    </div>
+    <div class="meadow">
+      <h2 id="contacto-titulo">Hablemos</h2>
+      <canvas data-meadow aria-hidden="true"></canvas>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { mountMeadow } from '@/scripts/meadow'
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-meadow]')
+  if (canvas) mountMeadow(canvas)
+</script>
+
+<style>
+  footer {
+    margin-top: calc(var(--section) * -0.5);
+  }
+
+  .night {
+    margin-top: -1px;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--paper);
+  }
+
+  .night :focus-visible {
+    outline-color: var(--lime);
+  }
+
+  /* El título va primero en el documento y abajo en pantalla, tapado por el pasto. */
+  .details {
+    display: grid;
+    gap: 1rem;
+    padding-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  a {
+    text-decoration-color: var(--night-soft);
+    transition: color 160ms ease;
+  }
+
+  .mail {
+    justify-self: start;
+    padding-block: 0.375rem;
+    font-size: clamp(1.375rem, 3.4vw, 2.75rem);
+    letter-spacing: -0.03em;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2rem;
+  }
+
+  li a,
+  p a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  p {
+    color: var(--night-soft);
+    font-size: 0.9375rem;
+  }
+
+  .meadow {
+    position: relative;
+    margin-top: clamp(1.5rem, 4vw, 3rem);
+    user-select: none;
+  }
+
+  h2 {
+    font-size: 21vw;
+    font-weight: 300;
+    letter-spacing: -0.07em;
+    line-height: 1;
+    text-align: center;
+    text-indent: -0.05em;
+    white-space: nowrap;
+  }
+
+  canvas {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 82%;
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke='%23f3f5ee' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='24' r='4'/%3E%3Ccircle cx='24' cy='24' r='4'/%3E%3Cpath d='M10.5 21 21 4M21.5 21 11 4'/%3E%3C/svg%3E")
+        16 6,
+      crosshair;
+    touch-action: pan-y;
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      color: var(--lime);
+    }
+  }
+</style>

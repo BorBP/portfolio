@@ -1,0 +1,188 @@
+---
+import { Picture } from 'astro:assets'
+import { render } from 'astro:content'
+import share from '@/assets/share.jpg'
+import Footer from '@/components/Footer.astro'
+import Header from '@/components/Header.astro'
+import Layout from '@/layouts/Layout.astro'
+import { withBase } from '@/lib/paths'
+import { getProjects, type Project } from '@/lib/projects'
+
+export async function getStaticPaths() {
+  const projects = await getProjects()
+  return projects.map((project, index) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(index + 1) % projects.length]! },
+  }))
+}
+
+interface Props {
+  project: Project
+  next: Project
+}
+
+const { project, next } = Astro.props
+const { title, kind, year, lead, role, team, status, stack, cover, coverAlt, repo, privateRepo } = project.data
+const { Content } = await render(project)
+---
+
+<Layout title={`${title}, caso de estudio de Boris Baier`} description={lead} image={share.src}>
+  <Header />
+  <main id="contenido" tabindex="-1">
+    <article>
+      <header class="wrap">
+        <p class="kind">{kind}, {year}</p>
+        <h1>{title}</h1>
+        <p class="lead">{lead}</p>
+        <dl>
+          <div>
+            <dt>Mi parte</dt>
+            <dd>{role}</dd>
+          </div>
+          {
+            team && (
+              <div>
+                <dt>Equipo</dt>
+                <dd>{team}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Estado</dt>
+            <dd>{status}</dd>
+          </div>
+          <div>
+            <dt>Hecho con</dt>
+            <dd>{stack.join(', ')}</dd>
+          </div>
+          <div>
+            <dt>Código</dt>
+            <dd>{repo ? <a href={repo}>Ver en GitHub</a> : privateRepo ? 'Repositorio privado' : 'No publicado'}</dd>
+          </div>
+        </dl>
+      </header>
+      {
+        cover && (
+          <figure class="wrap">
+            <Picture
+              src={cover}
+              alt={coverAlt ?? ''}
+              formats={['avif', 'webp']}
+              widths={[640, 1024, cover.width]}
+              sizes="(max-width: 84rem) 92vw, 1232px"
+            />
+          </figure>
+        )
+      }
+      <div class="wrap prose">
+        <Content />
+      </div>
+    </article>
+    <nav class="wrap next" aria-label="Siguiente proyecto">
+      <a href={withBase(`/proyectos/${next.id}/`)}>
+        <span>Siguiente proyecto</span>
+        {next.data.title}
+      </a>
+    </nav>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  header {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: clamp(8rem, 16vw, 12rem) clamp(3rem, 6vw, 5rem);
+  }
+
+  .kind,
+  dt {
+    color: var(--ink-soft);
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 11vw, 9.5rem);
+    letter-spacing: -0.06em;
+  }
+
+  .lead {
+    max-width: 34rem;
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    line-height: 1.4;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem 2rem;
+    margin-top: 1rem;
+  }
+
+  dl div {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  figure :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+  }
+
+  .prose {
+    padding-block: clamp(3rem, 7vw, 6rem) var(--section);
+  }
+
+  .prose :global(h2) {
+    margin-top: 3.5rem;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .prose :global(h3) {
+    margin-top: 2rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .prose :global(p) {
+    max-width: 65ch;
+    margin-top: 0.875rem;
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+
+  .next {
+    padding-bottom: var(--section);
+  }
+
+  .next a {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    letter-spacing: -0.05em;
+    line-height: 1;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .next span {
+    color: var(--ink-soft);
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+
+  @media (hover: hover) {
+    .next a:hover {
+      color: var(--moss);
+    }
+  }
+</style>

@@ -1,0 +1,282 @@
+---
+// Recreación de la tabla assignments (btree_gist) y del modo espejo en GeoCattle.
+---
+
+<div class="geocattle" data-geocattle>
+  <fieldset>
+    <legend>Entorno de ejecución</legend>
+    <div class="modes">
+      <label>
+        <input type="radio" name="geocattle-mode" value="field" checked />
+        <span>
+          PC del campo <small>PostgreSQL principal</small>
+        </span>
+      </label>
+      <label>
+        <input type="radio" name="geocattle-mode" value="replica" />
+        <span>
+          Réplica web <small>Modo espejo</small>
+        </span>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="board">
+    <div class="board-head">
+      <p class="role-hint" data-role-hint>
+        Rol geocattle_app con escritura en asignaciones; btree_gist impide superposiciones.
+      </p>
+      <dl class="metric">
+        <dt>Cola mirror_outbox</dt>
+        <dd data-outbox>0</dd>
+      </dl>
+    </div>
+
+    <ol class="spans" data-spans aria-label="Vigencias del collar COL-T3-01">
+      <li class="span active">
+        <div class="span-head">
+          <strong>COL-T3-01 → VAL-09-01</strong>
+          <span class="range">[08:00, ∞)</span>
+        </div>
+        <span class="badge">Vigente</span>
+      </li>
+    </ol>
+  </div>
+
+  <div class="controls" data-controls hidden>
+    <button class="button" type="button" data-assign-direct>Asignar a VAL-09-02 sin cerrar</button>
+    <button class="button outline" type="button" data-assign-close>Cerrar a las 12:00 y reasignar</button>
+    <button class="button outline" type="button" data-proposal>Enviar propuesta sanitaria</button>
+    <button class="button quiet" type="button" data-reset hidden>Reiniciar</button>
+  </div>
+
+  <p class="status" role="status" aria-live="polite" data-status>
+    COL-T3-01 está asignado a VAL-09-01 desde las 08:00 sin fecha de término.
+  </p>
+</div>
+
+<script>
+  import { mountGeoCattle } from '@/scripts/geocattle'
+
+  document.querySelectorAll<HTMLElement>('[data-geocattle]').forEach(mountGeoCattle)
+</script>
+
+<style>
+  .geocattle {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  fieldset {
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  label {
+    position: relative;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.125rem;
+    border-radius: 99rem;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      box-shadow 160ms ease,
+      color 160ms ease;
+  }
+
+  small {
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  input:checked + span {
+    background: var(--moss);
+    box-shadow: none;
+    color: var(--paper);
+  }
+
+  input:focus-visible + span {
+    outline: 3px solid var(--moss);
+    outline-offset: 3px;
+  }
+
+  .board {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: #fff;
+  }
+
+  .board-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .role-hint {
+    max-width: 28rem;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+
+  .metric {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+  }
+
+  .metric dt {
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+
+  .metric dd {
+    font-size: 1.75rem;
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spans {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .spans :global(.span) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.875rem 1rem;
+    border-left: 3px solid var(--moss);
+    border-radius: 0.5rem;
+    background: var(--paper);
+  }
+
+  .spans :global(.span.closed) {
+    border: 1px dashed var(--line);
+    border-left: 3px solid var(--ink-soft);
+    background: transparent;
+  }
+
+  .spans :global(.span[data-conflict='true']) {
+    border-left-color: var(--rust);
+    background: rgb(179 67 15 / 0.08);
+  }
+
+  .spans :global(.span-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.375rem 0.875rem;
+  }
+
+  .spans :global(.range) {
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spans :global(.badge) {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--moss);
+  }
+
+  .spans :global(.span.closed .badge) {
+    color: var(--ink-soft);
+  }
+
+  .spans :global(.span[data-conflict='true'] .badge) {
+    color: var(--rust);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  .outline {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+
+  .quiet {
+    background: transparent;
+    color: var(--ink-soft);
+  }
+
+  .button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .button[hidden] {
+    display: none;
+  }
+
+  .status {
+    min-height: 3.1em;
+    padding-left: 1rem;
+    border-left: 3px solid var(--line);
+    max-width: 38rem;
+  }
+
+  .status[data-tone='ok'] {
+    border-left-color: var(--moss);
+  }
+
+  .status[data-tone='error'] {
+    border-left-color: var(--rust);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    label span:hover {
+      box-shadow: inset 0 0 0 1.5px var(--ink);
+    }
+
+    .outline:not(:disabled):hover,
+    .quiet:not(:disabled):hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  }
+</style>

@@ -1,0 +1,220 @@
+---
+import { changedParameter, dialAngle, PARAMETERS, VARIANTS, type VariantId } from '@/lib/dials'
+
+const ids = Object.keys(VARIANTS) as VariantId[]
+const initial: VariantId = 'A'
+const settings = VARIANTS[initial].settings
+const ticks = Array.from({ length: 11 }, (_, i) => -135 + i * 27)
+// Valores por variante para el script, calculados aquí para no duplicar la tabla.
+const table = Object.fromEntries(
+  ids.map((id) => [
+    id,
+    {
+      changed: changedParameter(id),
+      values: Object.fromEntries(
+        PARAMETERS.map(({ id: param, min, max }) => [
+          param,
+          { value: VARIANTS[id].settings[param], angle: dialAngle(VARIANTS[id].settings[param], min, max) },
+        ]),
+      ),
+    },
+  ]),
+)
+---
+
+<div class="dials" data-dials data-table={JSON.stringify(table)}>
+  <fieldset>
+    <legend>Variante del modelo</legend>
+    <div class="options">
+      {
+        ids.map((id) => (
+          <label>
+            <input type="radio" name="variant" value={id} checked={id === initial} />
+            <span>
+              {id} <small>{VARIANTS[id].name}</small>
+            </span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <ul class="row">
+    {
+      PARAMETERS.map(({ id, label, hint, min, max }) => (
+        <li class="dial" data-param={id}>
+          <svg viewBox="-60 -60 120 120" aria-hidden="true">
+            {ticks.map((angle) => (
+              <line class="tick" x1="0" y1="-52" x2="0" y2="-46" transform={`rotate(${angle})`} />
+            ))}
+            <circle class="knob" r="38" />
+            <g class="needle" style={`--angle: ${dialAngle(settings[id], min, max)}deg`}>
+              <line x1="0" y1="0" x2="0" y2="-30" />
+            </g>
+            <circle class="hub" r="4" />
+          </svg>
+          <p class="value" data-value>
+            {settings[id]}
+          </p>
+          <p class="label">
+            {label} <span>{hint}</span>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import { mountDials } from '@/scripts/dials'
+
+  document.querySelectorAll<HTMLElement>('[data-dials]').forEach(mountDials)
+</script>
+
+<style>
+  .dials {
+    display: grid;
+    gap: 2rem;
+  }
+
+  fieldset {
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  label {
+    position: relative;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.125rem;
+    border-radius: 99rem;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      box-shadow 160ms ease,
+      color 160ms ease;
+  }
+
+  small {
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  input:checked + span {
+    background: var(--raspberry);
+    box-shadow: none;
+    color: #fff;
+  }
+
+  input:focus-visible + span {
+    outline: 3px solid var(--moss);
+    outline-offset: 3px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(0.75rem, 2vw, 2rem);
+  }
+
+  .dial {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  svg {
+    width: min(100%, 11rem);
+    overflow: visible;
+  }
+
+  .tick {
+    stroke: var(--line);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .knob {
+    fill: #fff;
+    stroke: var(--line);
+    stroke-width: 1.5;
+  }
+
+  .needle {
+    rotate: var(--angle);
+    transition: rotate 520ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  .needle line {
+    stroke: var(--ink);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .hub {
+    fill: var(--ink);
+  }
+
+  .value {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label span {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+  }
+
+  .dial[data-changed] .knob {
+    stroke: var(--raspberry);
+    stroke-width: 3;
+  }
+
+  .dial[data-changed] .needle line,
+  .dial[data-changed] .hub {
+    stroke: var(--raspberry);
+    fill: var(--raspberry);
+  }
+
+  .dial[data-changed] .value {
+    color: var(--raspberry);
+  }
+
+  @media (max-width: 40rem) {
+    .row {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 1.5rem;
+    }
+  }
+
+  @media (hover: hover) {
+    label span:hover {
+      box-shadow: inset 0 0 0 1.5px var(--ink);
+    }
+  }
+</style>

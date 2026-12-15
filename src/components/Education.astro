@@ -1,0 +1,63 @@
+---
+import { education } from '@/data/profile'
+---
+
+<section id="formacion" aria-labelledby="formacion-titulo">
+  <div class="wrap">
+    <h2 id="formacion-titulo">Formación</h2>
+    <ol>
+      {
+        education.map(({ period, title, detail }) => (
+          <li>
+            <p class="period">{period}</p>
+            <h3>{title}</h3>
+            <p class="detail">{detail}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: var(--section);
+  }
+
+  ol {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  li {
+    display: grid;
+    gap: 0.375rem 2rem;
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .period {
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h3 {
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .detail {
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 52rem) {
+    li {
+      grid-template-columns: 3fr 4fr 5fr;
+      align-items: baseline;
+    }
+  }
+</style>

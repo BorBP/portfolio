@@ -1,0 +1,236 @@
+---
+import { createRandom } from '@/lib/grass'
+import { FENCE } from '@/lib/fence'
+
+// Los cinco collares del simulador de Camport.
+const animals = [
+  { id: 'OVINO-001', kind: 'sheep', at: [330, 300] },
+  { id: 'OVINO-002', kind: 'sheep', at: [418, 236] },
+  { id: 'BOVINO-001', kind: 'cow', at: [560, 300] },
+  { id: 'BOVINO-002', kind: 'cow', at: [430, 392] },
+  { id: 'EQUINO-001', kind: 'horse', at: [620, 200] },
+] as const
+
+const outline = FENCE.map(([x, y]) => `${x},${y}`).join(' ')
+const posts = FENCE.flatMap(([x, y], i) => {
+  const [nx, ny] = FENCE[(i + 1) % FENCE.length]!
+  return [
+    [x, y],
+    [(x + nx) / 2, (y + ny) / 2],
+  ]
+})
+
+const random = createRandom(4)
+const tufts = Array.from({ length: 70 }, () => [random() * 900, random() * 600, 0.7 + random() * 0.6] as const)
+---
+
+<div class="herd" data-herd>
+  <svg viewBox="0 0 900 600" role="group" aria-labelledby="herd-hint">
+    <defs>
+      <g id="tuft">
+        <path d="M0 0q-4-9-9-13M0 0q0-11 2-17M0 0q4-8 10-11"></path>
+      </g>
+      <g id="sheep">
+        <path class="legs" d="M-14 14v16M-4 16v15M8 16v15M18 14v16"></path>
+        <path
+          class="wool"
+          d="M-30 2a12 12 0 0 1 10-16 13 13 0 0 1 20-6 13 13 0 0 1 20 4 12 12 0 0 1 8 18 11 11 0 0 1-12 14 13 13 0 0 1-20 2 13 13 0 0 1-20-2 11 11 0 0 1-6-14z"
+        ></path>
+        <ellipse class="face" cx="30" cy="-6" rx="9" ry="12" transform="rotate(-20 30 -6)"></ellipse>
+      </g>
+      <g id="cow">
+        <path class="legs dark" d="M-22 10v24M-10 12v22M14 12v22M26 10v24"></path>
+        <rect class="hide" x="-34" y="-18" width="68" height="34" rx="15"></rect>
+        <path class="spot" d="M-20-18c8 4 10 14 2 22-8 4-16-2-16-10 0-6 6-12 14-12zM10 4c8-6 18-2 16 8-4 6-14 6-16-8z"></path>
+        <rect class="head" x="30" y="-24" width="20" height="26" rx="8"></rect>
+        <path class="horn" d="M33-23q-6-6-2-11M47-23q6-6 2-11"></path>
+      </g>
+      <g id="horse">
+        <path class="legs mane" d="M-24 8v26M-12 10v24M14 10v24M24 8v26"></path>
+        <path class="coat" d="M-34-6c0-10 8-16 22-16h26c10 0 16-8 20-16l10-12c6-4 14 0 12 6l-6 18c-2 6-8 10-12 14l-4 14c-2 8-8 12-16 12h-32c-12 0-20-8-20-20z"></path>
+        <path class="mane" d="M34-40c-4 8-8 16-16 22M-34-6c-8 4-10 14-8 22"></path>
+      </g>
+    </defs>
+    <g class="tufts">
+      {tufts.map(([x, y, s]) => <use href="#tuft" transform={`translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})`} />)}
+    </g>
+    <polygon class="field" points={outline}></polygon>
+    <polygon class="wire" points={outline}></polygon>
+    <polygon class="wire low" points={outline} transform="translate(0 14)"></polygon>
+    <g class="posts">
+      {posts.map(([x, y]) => <rect x={(x - 4).toFixed(0)} y={(y - 18).toFixed(0)} width="8" height="34" rx="3" />)}
+    </g>
+    {
+      animals.map(({ id, kind, at }) => (
+        <g
+          class="animal"
+          data-animal={id}
+          data-x={at[0]}
+          data-y={at[1]}
+          transform={`translate(${at[0]} ${at[1]})`}
+          role="button"
+          tabindex="0"
+          aria-label={`${id}, dentro del cerco`}
+        >
+          <circle class="halo" r="62" />
+          <use href={`#${kind}`} transform="scale(1.35)" />
+        </g>
+      ))
+    }
+  </svg>
+  <div class="side">
+    <p id="herd-hint">Arrastra un animal fuera del cerco. Con el teclado, elige uno con Tab y muévelo con las flechas.</p>
+    <ol class="log" data-log aria-live="polite">
+      <li>Los cinco animales están dentro.</li>
+    </ol>
+    <button class="button" type="button" data-reset hidden>Volver todos al cerco</button>
+  </div>
+</div>
+
+<script>
+  import { mountHerd } from '@/scripts/herd'
+
+  document.querySelectorAll<HTMLElement>('[data-herd]').forEach(mountHerd)
+</script>
+
+<style>
+  .herd {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    /* Deslizar sobre el potrero desplaza la página; solo los animales capturan el dedo. */
+    touch-action: pan-y;
+  }
+
+  .tufts use {
+    fill: none;
+    stroke: #8fb253;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .field {
+    fill: #d6e8a2;
+  }
+
+  .wire {
+    fill: none;
+    stroke: #6b4b2a;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+
+  .posts rect {
+    fill: #7a4b24;
+  }
+
+  .animal {
+    touch-action: none;
+    cursor: grab;
+    outline: none;
+  }
+
+  .animal:active {
+    cursor: grabbing;
+  }
+
+  .halo {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 4;
+  }
+
+  .animal:focus-visible .halo {
+    stroke: var(--ink);
+    stroke-dasharray: 6 6;
+  }
+
+  .animal[data-outside] .halo {
+    fill: rgb(179 67 15 / 0.18);
+    stroke: var(--rust);
+  }
+
+  .legs {
+    fill: none;
+    stroke: #3a3328;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .wool {
+    fill: #f7f4ea;
+    stroke: #3a3328;
+    stroke-width: 2;
+  }
+
+  .face,
+  .spot {
+    fill: #2c2a26;
+  }
+
+  .hide {
+    fill: #fbfaf5;
+    stroke: #2c2a26;
+    stroke-width: 2;
+  }
+
+  .head {
+    fill: #fbfaf5;
+    stroke: #2c2a26;
+    stroke-width: 2;
+  }
+
+  .horn {
+    fill: none;
+    stroke: #c9b78c;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .coat {
+    fill: #8a4f26;
+  }
+
+  .mane {
+    fill: none;
+    stroke: #3b2414;
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .legs.mane {
+    stroke: #5a3318;
+  }
+
+  .side {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .log {
+    display: grid;
+    gap: 0.5rem;
+    min-height: 6.5rem;
+  }
+
+  .log li {
+    padding-left: 1rem;
+    border-left: 3px solid var(--moss);
+  }
+
+  .log li[data-alert] {
+    border-color: var(--rust);
+    font-weight: 600;
+  }
+
+  .button[hidden] {
+    display: none;
+  }
+</style>

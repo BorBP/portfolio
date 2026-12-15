@@ -1,0 +1,76 @@
+---
+import { about } from '@/data/profile'
+import { getTools } from '@/lib/projects'
+
+const tools = await getTools()
+---
+
+<section id="sobre-mi" aria-labelledby="sobre-mi-titulo">
+  <div class="wrap">
+    <h2 id="sobre-mi-titulo">Sobre mí</h2>
+    <p class="statement">{about}</p>
+    <h3>Con qué trabajo</h3>
+    <ul>
+      {
+        tools.map(({ tool, projects }) => (
+          <li>
+            <span class="tool">{tool}</span>
+            <span class="where">{projects.join(', ')}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: var(--section);
+    background: var(--sky);
+    color: var(--paper);
+  }
+
+  .statement {
+    max-width: 25em;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+
+  h3 {
+    margin-top: clamp(4rem, 8vw, 6.5rem);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 40vw), 1fr));
+    column-gap: 2rem;
+    margin-top: 1.25rem;
+  }
+
+  @media (min-width: 52rem) {
+    ul {
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    }
+  }
+
+  li {
+    display: grid;
+    padding-block: 0.875rem;
+    border-top: 1px solid rgb(243 245 238 / 0.22);
+  }
+
+  .tool {
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  .where {
+    color: #c3d1dc;
+    font-size: 0.9375rem;
+  }
+</style>

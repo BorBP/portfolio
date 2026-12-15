@@ -1,0 +1,23 @@
+---
+import Layout from '@/layouts/Layout.astro'
+---
+
+<Layout title="Página no encontrada" description="Esta página no existe.">
+  <main id="contenido" class="wrap" tabindex="-1">
+    <h1>Esta página no existe</h1>
+    <p><a href={import.meta.env.BASE_URL}>Volver al portfolio</a></p>
+  </main>
+</Layout>
+
+<style>
+  main {
+    display: grid;
+    align-content: center;
+    gap: 1.5rem;
+    min-height: 100svh;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
+  }
+</style>

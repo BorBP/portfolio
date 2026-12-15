@@ -1,0 +1,148 @@
+---
+import { education, profile } from '@/data/profile'
+import Layout from '@/layouts/Layout.astro'
+import { getProjects, getTools } from '@/lib/projects'
+
+// Fuente del PDF: `bun run cv` imprime esta página en public/.
+const projects = await getProjects()
+const tools = await getTools()
+const site = Astro.site ? new URL(import.meta.env.BASE_URL, Astro.site).href : null
+---
+
+<Layout title="CV de Boris Baier" description="Currículum de Boris Baier, desarrollador full stack en Temuco.">
+  <main id="contenido" tabindex="-1">
+    <header>
+      <h1>{profile.name}</h1>
+      <p class="role">{profile.role}. {profile.city}.</p>
+      <ul class="contact">
+        <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+        <li><a href={profile.linkedin}>{profile.linkedin.replace('https://www.', '')}</a></li>
+        <li><a href={profile.github}>{profile.github.replace('https://', '')}</a></li>
+        {site && <li><a href={site}>{site.replace('https://', '')}</a></li>}
+      </ul>
+    </header>
+
+    <section>
+      <h2>Perfil</h2>
+      <p>
+        Estudiante de Ingeniería en Informática en INACAP Temuco. Construyo APIs, bases de datos y permisos, y las interfaces que los usan.
+        Busco práctica o un puesto trainee.
+      </p>
+    </section>
+
+    <section>
+      <h2>Proyectos</h2>
+      {
+        projects.map(({ data }) => (
+          <article>
+            <h3>
+              {data.title} <span>{data.year}</span>
+            </h3>
+            <p>{data.lead}</p>
+            <p class="meta">
+              Mi parte: {data.role}. {data.stack.join(', ')}.
+            </p>
+          </article>
+        ))
+      }
+    </section>
+
+    <section>
+      <h2>Formación</h2>
+      {
+        education.map(({ period, title, detail }) => (
+          <p>
+            <strong>{title}</strong>, {detail} <span class="period">{period}</span>
+          </p>
+        ))
+      }
+    </section>
+
+    <section>
+      <h2>Herramientas</h2>
+      <p>{tools.map(({ tool }) => tool).join(', ')}.</p>
+      <p>Inglés básico.</p>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  main {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 48rem;
+    margin-inline: auto;
+    padding: 3rem 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    letter-spacing: -0.04em;
+  }
+
+  .role {
+    margin-top: 0.25rem;
+    font-size: 1.125rem;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.5rem;
+  }
+
+  h2 {
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  h3 {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  h3 span,
+  .meta,
+  .period {
+    color: var(--ink-soft);
+    font-weight: 400;
+  }
+
+  article + article {
+    margin-top: 0.625rem;
+  }
+
+  section p + p {
+    margin-top: 0.25rem;
+  }
+
+  @page {
+    size: A4;
+    margin: 14mm 16mm;
+  }
+
+  @media print {
+    :global(.skip) {
+      display: none;
+    }
+
+    main {
+      padding: 0;
+      font-size: 10pt;
+    }
+
+    a {
+      text-decoration: none;
+    }
+  }
+</style>

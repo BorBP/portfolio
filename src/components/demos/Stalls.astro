@@ -1,0 +1,208 @@
+---
+import { Image } from 'astro:assets'
+import jarron from '@/assets/projects/jarron.webp'
+import manta from '@/assets/projects/manta.webp'
+import { formatPesos, FREE_SHIPPING_FROM, stallOrder } from '@/lib/market'
+
+// Dos piezas y dos locales de los datos de muestra de Vitrina Araucanía.
+const stalls = [
+  { local: 'Hebra del Bosque', product: 'Manta Pewén', price: 32900, image: manta, stripe: '#35571a' },
+  { local: 'Arcilla del Lago', product: 'Jarrón Volcán', price: 26900, image: jarron, stripe: '#b3430f' },
+]
+const start = 1
+// Toldo con borde ondeado: cada onda cubre dos franjas.
+const awning = `M0 10h300v52${Array.from({ length: 6 }, () => 'a25 18 0 0 1-50 0').join('')}z`
+---
+
+<div class="stalls" data-stalls>
+  <div class="row">
+    {
+      stalls.map(({ local, product, price, image, stripe }, index) => {
+        const order = stallOrder(price, start)
+        return (
+          <section class="stall" data-stall data-price={price} aria-label={`Local ${local}`} style={`--stripe: ${stripe}`}>
+            <svg class="awning" viewBox="0 0 300 84" aria-hidden="true">
+              <defs>
+                <pattern id={`stripes-${index}`} width="50" height="84" patternUnits="userSpaceOnUse">
+                  <rect width="25" height="84" fill="var(--stripe)" />
+                  <rect x="25" width="25" height="84" fill="#f7f4ea" />
+                </pattern>
+              </defs>
+              <rect width="300" height="10" rx="3" fill="#3d3326" />
+              <path d={awning} fill={`url(#stripes-${index})`} />
+              <path d="M0 10h300v8H0z" fill="rgb(0 0 0 / 0.14)" />
+            </svg>
+            <p class="local">{local}</p>
+            <Image class="piece" src={image} alt={product} widths={[240, 480]} sizes="(max-width: 40rem) 40vw, 15rem" />
+            <p class="product">
+              {product} <span>{formatPesos(price)}</span>
+            </p>
+            <div class="stepper">
+              <button type="button" data-step="-1" aria-label={`Quitar una ${product}`} hidden>
+                −
+              </button>
+              <output data-quantity aria-label={`Cantidad de ${product}`}>{start}</output>
+              <button type="button" data-step="1" aria-label={`Agregar una ${product}`} hidden>
+                +
+              </button>
+            </div>
+            <dl class="receipt">
+              <div>
+                <dt>Subtotal</dt>
+                <dd data-subtotal>{formatPesos(order.subtotal)}</dd>
+              </div>
+              <div>
+                <dt>Despacho</dt>
+                <dd data-shipping>{formatPesos(order.shipping)}</dd>
+              </div>
+              <div class="sum">
+                <dt>Pedido del local</dt>
+                <dd data-total>{formatPesos(order.total)}</dd>
+              </div>
+            </dl>
+          </section>
+        )
+      })
+    }
+  </div>
+  <p class="summary" role="status" data-summary>Un carro, dos pedidos: cada local despacha lo suyo.</p>
+  <p class="hint">El despacho es gratis desde {formatPesos(FREE_SHIPPING_FROM)} por local. Prueba con dos mantas.</p>
+</div>
+
+<script>
+  import { mountStalls } from '@/scripts/stalls'
+
+  document.querySelectorAll<HTMLElement>('[data-stalls]').forEach(mountStalls)
+</script>
+
+<style>
+  .stalls {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(0.75rem, 2.5vw, 2rem);
+  }
+
+  .stall {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 6px solid var(--stripe);
+  }
+
+  .awning {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.12));
+  }
+
+  .local {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .piece {
+    width: min(100%, 15rem);
+    height: clamp(9rem, 20vw, 14rem);
+    object-fit: contain;
+  }
+
+  .product {
+    text-align: center;
+  }
+
+  .product span {
+    display: block;
+    color: var(--ink-soft);
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .stepper button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: transparent;
+    font-size: 1.25rem;
+    line-height: 1;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 160ms var(--ease-out);
+  }
+
+  .stepper button:active {
+    transform: scale(0.94);
+  }
+
+  .stepper button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .stepper button[hidden] {
+    display: none;
+  }
+
+  output {
+    min-width: 2.5rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .receipt {
+    display: grid;
+    gap: 0.25rem;
+    width: 100%;
+    font-size: 0.9375rem;
+  }
+
+  .receipt div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .receipt dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sum {
+    margin-top: 0.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+    font-weight: 600;
+  }
+
+  .summary {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .hint {
+    color: var(--ink-soft);
+  }
+
+  @media (hover: hover) {
+    .stepper button:not(:disabled):hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  }
+</style>

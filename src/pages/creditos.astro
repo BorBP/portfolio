@@ -1,0 +1,56 @@
+---
+import Header from '@/components/Header.astro'
+import { credits } from '@/data/profile'
+import Layout from '@/layouts/Layout.astro'
+import { withBase } from '@/lib/paths'
+---
+
+<Layout title="Créditos del portfolio de Boris Baier" description="Autoría y licencias de las fotos y mapas del sitio.">
+  <Header />
+  <main id="contenido" class="wrap" tabindex="-1">
+    <h1>Créditos</h1>
+    <p>Fotos y mapas de otras personas que usa este sitio, con su licencia. La tipografía es Manrope, con licencia OFL.</p>
+    <ul>
+      {
+        credits.map(({ subject, author, source, license, licenseUrl }) => (
+          <li>
+            <p>{subject}.</p>
+            <p>
+              <a href={source}>{author}</a>, <a href={licenseUrl}>{license}</a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <p><a href={withBase('/')}>Volver al portfolio</a></p>
+  </main>
+</Layout>
+
+<style>
+  main {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 52rem;
+    padding-block: 9rem 6rem;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 8vw, 6rem);
+  }
+
+  ul {
+    border-bottom: 1px solid var(--line);
+  }
+
+  li {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 0.625rem;
+  }
+</style>

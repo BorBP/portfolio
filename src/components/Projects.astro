@@ -1,0 +1,159 @@
+---
+import Dials from '@/components/demos/Dials.astro'
+import GeoCattleDemo from '@/components/demos/GeoCattleDemo.astro'
+import Herd from '@/components/demos/Herd.astro'
+import Kitchen from '@/components/demos/Kitchen.astro'
+import Stalls from '@/components/demos/Stalls.astro'
+import ProjectIntro from '@/components/ProjectIntro.astro'
+import Ridge from '@/components/Ridge.astro'
+import { getProjects } from '@/lib/projects'
+
+const projects = new Map((await getProjects()).map((project) => [project.id, project]))
+const pick = (id: string) => {
+  const project = projects.get(id)
+  if (!project) throw new Error(`Falta el proyecto ${id}`)
+  return project
+}
+---
+
+<section id="proyectos" aria-labelledby="proyectos-titulo">
+  <div class="wrap head">
+    <h2 id="proyectos-titulo">Proyectos</h2>
+    <p>Cinco sistemas en los que trabajé. En cada uno puedes probar aquí mismo una regla real; son recreaciones pequeñas, no el sistema completo.</p>
+  </div>
+
+  <article class="wrap vitrina" aria-label="Vitrina Araucanía">
+    <ProjectIntro project={pick('vitrina')} />
+    <Stalls />
+  </article>
+
+  <article class="wrap geocattle-section" aria-label="GeoCattle">
+    <ProjectIntro project={pick('geocattle')} />
+    <GeoCattleDemo />
+  </article>
+
+  <article class="camport" aria-label="Camport">
+    <Ridge
+      color="var(--meadow)"
+      phase={2}
+      trees={[
+        ['e', 120, 0.8],
+        ['c', 190, 0.6],
+        ['a', 1380, 0.5],
+        ['e', 1470, 0.7],
+      ]}
+    />
+    <div class="meadow">
+      <div class="wrap split">
+        <ProjectIntro project={pick('camport')} />
+        <Herd />
+      </div>
+    </div>
+  </article>
+
+  <article class="wrap copiloto" aria-label="Copiloto Digital">
+    <ProjectIntro project={pick('copiloto')} />
+    <Kitchen />
+  </article>
+
+  <article class="wrap tutor" aria-label="Tutor Raspberry Pi">
+    <ProjectIntro project={pick('tutor')} />
+    <Dials />
+  </article>
+</section>
+
+<style>
+  section {
+    overflow-x: clip;
+    padding-top: clamp(3rem, 6vw, 5rem);
+  }
+
+  .head {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(3.5rem, 7vw, 6rem);
+  }
+
+  .head p {
+    max-width: 36rem;
+    font-size: 1.1875rem;
+  }
+
+  article {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    padding-bottom: var(--section);
+  }
+
+  .camport {
+    padding-bottom: 0;
+    margin-bottom: var(--section);
+  }
+
+  .meadow {
+    margin-top: -1px;
+    padding-block: clamp(1rem, 3vw, 2rem) clamp(4rem, 8vw, 7rem);
+    background: var(--meadow);
+    --muted: #3d4a2c;
+    --rule: rgb(21 26 18 / 0.25);
+  }
+
+  .split {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .meadow :global(.button) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  @media (min-width: 64rem) {
+    .vitrina {
+      grid-template-columns: 6fr 5fr;
+      column-gap: 4rem;
+      align-items: center;
+    }
+
+    .vitrina :global(.stalls) {
+      order: -1;
+    }
+
+    .geocattle-section {
+      grid-template-columns: 5fr 7fr;
+      column-gap: 4rem;
+      align-items: center;
+    }
+
+    .split {
+      grid-template-columns: 7fr 5fr;
+      align-items: center;
+    }
+
+    .split :global(.herd) {
+      order: -1;
+    }
+
+    .copiloto {
+      grid-template-columns: 5fr 7fr;
+      align-items: start;
+    }
+
+    .tutor {
+      grid-template-columns: 7fr 5fr;
+      column-gap: 4rem;
+      align-items: center;
+    }
+
+    .tutor :global(.dials) {
+      order: -1;
+    }
+  }
+
+  @media (hover: hover) {
+    .meadow :global(.button:hover) {
+      background: var(--paper);
+      color: var(--ink);
+    }
+  }
+</style>
