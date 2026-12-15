@@ -334,3 +334,20 @@ test('a swipe over the pasture scrolls the page on touch screens', async ({ page
   // En una esquina del potrero, lejos de los animales, que sí capturan el dedo.
   expect(await swipeUp(page, '[data-herd] svg', 0.06, 0.9), 'potrero').toBeGreaterThan(100)
 })
+
+test('every hero link responds over its whole area', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/', { waitUntil: 'networkidle' })
+  const blocked = await page.locator('#inicio .intro a').evaluateAll((links) =>
+    links.flatMap((link) => {
+      link.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const { x, y, width, height } = link.getBoundingClientRect()
+      const steps = [0.1, 0.3, 0.5, 0.7, 0.9]
+      const covered = steps.some((fy) =>
+        steps.some((fx) => !link.contains(document.elementFromPoint(x + width * fx, y + height * fy))),
+      )
+      return covered ? [link.textContent?.trim()] : []
+    }),
+  )
+  expect(blocked).toEqual([])
+})
