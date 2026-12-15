@@ -72,4 +72,4 @@ El detalle está en `/creditos/` y en `src/data/profile.ts`.
 - La foto de portada parte de [Volcano Llaima with Lake Conguillío](https://commons.wikimedia.org/wiki/File:Volcano_Llaima_with_Lake_Conguill%C3%ADo,_Conguill%C3%ADo_National_Park.jpg), de Delahimalaya-alosandes, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). Se separó en dos capas y se cambiaron el cielo, el color y el encuadre. Esas imágenes (`src/assets/hero/`, `src/assets/share.jpg`) se comparten con la misma licencia CC BY-SA 4.0.
 - Las piezas y la captura de Vitrina Araucanía usan fotos de Wikimedia Commons con licencias CC BY y CC BY-SA, listadas en `/creditos/`.
 - Mapa en la captura de Camport y GeoCattle: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).
-- Tipografía: [Manrope](https://github.com/sharanda/manrope), licencia OFL.
+- Tipografía: [Manrope](https://github.com/googlefonts/manrope), licencia OFL.
