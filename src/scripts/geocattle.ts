@@ -1,9 +1,9 @@
 import {
   assignCollar,
   createGeoCattleDemo,
-  formatSpanHour,
   queueHealthProposal,
   setMirrorMode,
+  spanLabel,
   type CollarActionResult,
   type GeoCattleState,
   type MirrorMode,
@@ -48,7 +48,7 @@ export function mountGeoCattle(root: HTMLElement): void {
       row.className = closed ? 'span closed' : 'span active'
       row.removeAttribute('data-conflict')
       row.querySelector('strong')!.textContent = `${span.collar} → ${span.animal}`
-      row.querySelector('.range')!.textContent = `[${formatSpanHour(span.fromHour)}, ${formatSpanHour(span.toHour)})`
+      row.querySelector('.range')!.textContent = spanLabel(span.fromHour, span.toHour)
       row.querySelector('.badge')!.textContent = closed ? 'Cerrada' : 'Vigente'
       if (!existing) {
         rows.set(span.id, row)
@@ -64,14 +64,14 @@ export function mountGeoCattle(root: HTMLElement): void {
     swap(outboxEl!, String(state.outboxCount))
     roleHintEl!.textContent =
       state.mode === 'field'
-        ? 'Rol geocattle_app con escritura en asignaciones; btree_gist impide superposiciones.'
-        : 'Réplica web: geocattle_app solo tiene SELECT sobre asignaciones; solo encola propuestas.'
+        ? 'Un collar no puede estar en dos animales a la vez. Lo impide la propia base de datos, con btree_gist.'
+        : 'Desde la web los collares solo se consultan. Las propuestas esperan hasta que el PC del campo las aplique.'
 
     if (lastResult) {
       statusEl!.textContent = lastResult.message
       statusEl!.dataset.tone = lastResult.ok ? 'ok' : 'error'
     } else {
-      statusEl!.textContent = `${COLLAR} está asignado a VAL-09-01 desde las 08:00 sin fecha de término.`
+      statusEl!.textContent = `El collar ${COLLAR} está en el animal VAL-09-01 desde las 08:00. Prueba pasarlo a otro sin cerrar esa asignación.`
       delete statusEl!.dataset.tone
     }
 

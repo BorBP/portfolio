@@ -4,18 +4,18 @@
 
 <div class="geocattle" data-geocattle>
   <fieldset>
-    <legend>Entorno de ejecución</legend>
+    <legend>Dónde se hace el cambio</legend>
     <div class="modes">
       <label>
         <input type="radio" name="geocattle-mode" value="field" checked />
         <span>
-          PC del campo <small>PostgreSQL principal</small>
+          PC del campo <small>Base principal</small>
         </span>
       </label>
       <label>
         <input type="radio" name="geocattle-mode" value="replica" />
         <span>
-          Réplica web <small>Modo espejo</small>
+          Réplica web <small>Solo consulta</small>
         </span>
       </label>
     </div>
@@ -24,19 +24,19 @@
   <div class="board">
     <div class="board-head">
       <p class="role-hint" data-role-hint>
-        Rol geocattle_app con escritura en asignaciones; btree_gist impide superposiciones.
+        Un collar no puede estar en dos animales a la vez. Lo impide la propia base de datos, con btree_gist.
       </p>
       <dl class="metric">
-        <dt>Cola mirror_outbox</dt>
+        <dt>Cambios en espera</dt>
         <dd data-outbox>0</dd>
       </dl>
     </div>
 
-    <ol class="spans" data-spans aria-label="Vigencias del collar COL-T3-01">
+    <ol class="spans" data-spans aria-label="Historial del collar COL-T3-01">
       <li class="span active">
         <div class="span-head">
           <strong>COL-T3-01 → VAL-09-01</strong>
-          <span class="range">[08:00, ∞)</span>
+          <span class="range">desde las 08:00</span>
         </div>
         <span class="badge">Vigente</span>
       </li>
@@ -51,7 +51,7 @@
   </div>
 
   <p class="status" role="status" aria-live="polite" data-status>
-    COL-T3-01 está asignado a VAL-09-01 desde las 08:00 sin fecha de término.
+    El collar COL-T3-01 está en el animal VAL-09-01 desde las 08:00. Prueba pasarlo a otro sin cerrar esa asignación.
   </p>
 </div>
 
