@@ -162,6 +162,8 @@ const layer = {
     position: absolute;
     inset: auto 0 -1px;
     z-index: 3;
+    /* Es más alta que su dibujo: sin esto tapa los botones de la portada. */
+    pointer-events: none;
   }
 
   section :focus-visible {
