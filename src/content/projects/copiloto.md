@@ -11,6 +11,7 @@ stack: [Fastify, PostgreSQL, Zod, Electron, React, Docker]
 cover: ../../assets/projects/copiloto.png
 coverAlt: Tablero de cocina de Copiloto Digital con un pedido de prueba en la columna Entregado
 repo: https://github.com/BorBP/copiloto-digital
+demo: https://copiloto-digital.vercel.app
 ---
 
 ## Qué hace
@@ -37,8 +38,8 @@ Revisar una contraseña es lento a propósito. En un ensayo, el servidor dejó p
 
 ## Cómo sé que funciona
 
-Cada cambio pasa 191 pruebas unitarias y 135 de integración contra PostgreSQL antes de entrar. La última revisión de seguridad sumó 23 recorridos completos en el escritorio. También restauré un respaldo y comparé sus 22 tablas con el original.
+Cada cambio pasa más de 200 pruebas unitarias y 130 de integración contra PostgreSQL antes de entrar. La última revisión de seguridad sumó 23 recorridos completos en el escritorio. También restauré un respaldo y comparé sus 22 tablas con el original.
 
 ## Qué falta
 
-Un servidor público con HTTPS, las cuentas reales de mensajería y reparto, y probarlo con el personal de un local.
+Un servidor propio para un local (la demo pública usa datos ficticios), las cuentas reales de mensajería y reparto, y probarlo con el personal de un local.

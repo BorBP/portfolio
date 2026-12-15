@@ -114,7 +114,11 @@ test('private projects never link to their repository', async ({ page }) => {
 })
 
 test('projects with a live demo link to it from the list and from the case', async ({ page }) => {
-  const demos = { vitrina: 'https://vitrina-araucania.vercel.app', camport: 'https://camport-demo.vercel.app' }
+  const demos = {
+    vitrina: 'https://vitrina-araucania.vercel.app',
+    camport: 'https://camport-demo.vercel.app',
+    copiloto: 'https://copiloto-digital.vercel.app',
+  }
   await page.goto('/')
   await expect(page.getByRole('link', { name: /^Probar la demo/ })).toHaveCount(Object.keys(demos).length)
   for (const [id, url] of Object.entries(demos)) {

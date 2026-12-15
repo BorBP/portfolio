@@ -39,7 +39,7 @@ export const cv = {
       bullets: [
         'Construí la API y la base de datos: sesiones, roles, catálogo, pedidos y estados de cocina.',
         'Evité pedidos duplicados con claves de idempotencia: si se corta la red, el reintento devuelve el mismo pedido.',
-        'Corregí cinco hallazgos de seguridad. El proyecto corre 326 pruebas en integración continua.',
+        'Corregí cinco hallazgos de seguridad. El proyecto corre más de 300 pruebas en integración continua.',
       ],
       stack: 'TypeScript, Node.js, Fastify, PostgreSQL, Zod, Docker',
     },
@@ -61,7 +61,7 @@ export const cv = {
       link: 'https://github.com/BorBP/Proyecto-Integrado-Camport',
       bullets: [
         'Desarrollé un mapa en vivo que avisa cuando un animal sale del perímetro o tiene signos vitales fuera de rango.',
-        'Agregué permisos por rol y autenticación de WebSocket, con 48 pruebas y 92 % de cobertura en el backend.',
+        'Agregué permisos por rol y autenticación de WebSocket, con 53 pruebas y 92 % de cobertura en el backend.',
       ],
       stack: 'Python, Django, Channels, React, Leaflet, SQLite',
     },
