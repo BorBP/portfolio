@@ -22,9 +22,10 @@ import { withBase } from '@/lib/paths'
 <style>
   header {
     position: fixed;
-    inset: 0.75rem 0 auto;
+    inset: max(0.75rem, env(safe-area-inset-top, 0px)) 0 auto;
     z-index: 10;
-    padding-inline: clamp(0.75rem, 2vw, 1.5rem);
+    padding-inline: max(clamp(0.75rem, 2vw, 1.5rem), env(safe-area-inset-left, 0px))
+      max(clamp(0.75rem, 2vw, 1.5rem), env(safe-area-inset-right, 0px));
     pointer-events: none;
   }
 
@@ -87,7 +88,7 @@ import { withBase } from '@/lib/paths'
     transform: scale(0.97);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     li a:hover {
       color: var(--lime);
     }

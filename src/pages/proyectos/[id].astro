@@ -119,8 +119,14 @@ const { Content } = await render(project)
   }
 
   dl div {
+    min-width: 0;
     padding-top: 0.75rem;
     border-top: 1px solid var(--line);
+  }
+
+  dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   figure :global(img) {
@@ -180,7 +186,7 @@ const { Content } = await render(project)
     letter-spacing: 0;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .next a:hover {
       color: var(--moss);
     }

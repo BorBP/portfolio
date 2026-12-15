@@ -170,7 +170,7 @@ const layer = {
     outline-color: var(--lime);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     li a:hover {
       color: var(--lime);
     }
@@ -185,6 +185,12 @@ const layer = {
     from {
       opacity: 0;
       transform: translateY(22%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .name {
+      animation: none;
     }
   }
 

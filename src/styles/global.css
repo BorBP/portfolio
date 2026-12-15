@@ -26,6 +26,7 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -88,6 +89,21 @@ button {
   cursor: pointer;
 }
 
+button,
+a,
+[role="button"],
+label {
+  /* Evita el retardo táctil de 300 ms al tocar controles en teléfonos. */
+  touch-action: manipulation;
+}
+
+button,
+.button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 img {
   display: block;
   max-width: 100%;
@@ -135,7 +151,7 @@ main:focus {
   transform: scale(0.97);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .button:hover {
     background: var(--ink);
     color: var(--paper);

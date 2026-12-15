@@ -63,10 +63,15 @@ const { title, kind, year, lead, role, stack, repo, privateRepo } = project.data
 
   dl div {
     display: grid;
-    grid-template-columns: 6rem 1fr;
+    grid-template-columns: 6rem minmax(0, 1fr);
     gap: 1rem;
     padding-top: 0.625rem;
     border-top: 1px solid var(--rule, var(--line));
+  }
+
+  dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .links {
