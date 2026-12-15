@@ -65,13 +65,13 @@ const pick = (id: string) => {
 <style>
   section {
     overflow-x: clip;
-    padding-top: clamp(3rem, 6vw, 5rem);
+    padding-top: clamp(4rem, 9vw, 8rem);
   }
 
   .head {
     display: grid;
     gap: 1.25rem;
-    margin-bottom: clamp(3.5rem, 7vw, 6rem);
+    margin-bottom: clamp(3rem, 4vw, 4rem);
   }
 
   .head p {
@@ -86,13 +86,15 @@ const pick = (id: string) => {
   }
 
   .camport {
+    /* La loma y el potrero son una sola tierra: sin separación entre ambos. */
+    gap: 0;
     padding-bottom: 0;
     margin-bottom: var(--section);
   }
 
   .meadow {
     margin-top: -1px;
-    padding-block: clamp(1rem, 3vw, 2rem) clamp(4rem, 8vw, 7rem);
+    padding-block: clamp(1rem, 3vw, 2rem) clamp(3rem, 5vw, 4.5rem);
     background: var(--meadow);
     --muted: #3d4a2c;
     --rule: rgb(21 26 18 / 0.25);
@@ -109,44 +111,28 @@ const pick = (id: string) => {
   }
 
   @media (min-width: 64rem) {
-    .vitrina {
-      grid-template-columns: 6fr 5fr;
-      column-gap: 4rem;
-      align-items: center;
+    /* Un proyecto por pantalla: el texto a la izquierda y su demo a la derecha, en el mismo orden del documento. */
+    article {
+      /* Con tope: en un monitor alto, una pantalla completa por proyecto sería puro vacío. */
+      min-height: min(100svh, 56rem);
+      align-content: center;
+      padding-block: calc(var(--section) / 2);
     }
 
-    .vitrina :global(.stalls) {
-      order: -1;
-    }
-
-    .geocattle-section {
-      grid-template-columns: 5fr 7fr;
-      column-gap: 4rem;
-      align-items: center;
-    }
-
+    .vitrina,
+    .geocattle-section,
+    .copiloto,
+    .tutor,
     .split {
-      grid-template-columns: 7fr 5fr;
-      align-items: center;
-    }
-
-    .split :global(.herd) {
-      order: -1;
-    }
-
-    .copiloto {
-      grid-template-columns: 5fr 7fr;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 4rem;
       align-items: start;
     }
 
-    .tutor {
-      grid-template-columns: 7fr 5fr;
-      column-gap: 4rem;
-      align-items: center;
-    }
-
-    .tutor :global(.dials) {
-      order: -1;
+    .camport {
+      align-content: end;
+      padding-bottom: 0;
+      margin-bottom: calc(var(--section) / 2);
     }
   }
 

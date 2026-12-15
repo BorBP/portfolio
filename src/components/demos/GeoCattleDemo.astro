@@ -44,7 +44,7 @@
   </div>
 
   <div class="controls" data-controls hidden>
-    <button class="button" type="button" data-assign-direct>Asignar a VAL-09-02 sin cerrar</button>
+    <button class="button solid" type="button" data-assign-direct>Asignar a VAL-09-02 sin cerrar</button>
     <button class="button outline" type="button" data-assign-close>Cerrar a las 12:00 y reasignar</button>
     <button class="button outline" type="button" data-proposal>Enviar propuesta sanitaria</button>
     <button class="button quiet" type="button" data-reset hidden>Reiniciar</button>
@@ -182,19 +182,21 @@
     align-items: center;
     gap: 0.5rem 1rem;
     padding: 0.875rem 1rem;
-    border-left: 3px solid var(--moss);
+    border: 1px solid rgb(53 87 26 / 0.4);
     border-radius: 0.5rem;
     background: var(--paper);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
   }
 
   .spans :global(.span.closed) {
     border: 1px dashed var(--line);
-    border-left: 3px solid var(--ink-soft);
     background: transparent;
   }
 
   .spans :global(.span[data-conflict='true']) {
-    border-left-color: var(--rust);
+    border-color: var(--rust);
     background: rgb(179 67 15 / 0.08);
   }
 
@@ -248,12 +250,6 @@
   .quiet {
     background: transparent;
     color: var(--ink-soft);
-  }
-
-  .button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-    transform: none;
   }
 
   .button[hidden] {

@@ -79,7 +79,7 @@ const tufts = Array.from({ length: 70 }, () => [random() * 900, random() * 600, 
     }
   </svg>
   <div class="side">
-    <p id="herd-hint">Arrastra un animal fuera del cerco. Con el teclado, elige uno con Tab y muévelo con las flechas.</p>
+    <p id="herd-hint">Toca un animal o arrástralo fuera del cerco. Con el teclado, elige uno con Tab y usa Enter o las flechas.</p>
     <ol class="log" data-log aria-live="polite">
       <li>Los cinco animales están dentro.</li>
     </ol>
@@ -143,6 +143,9 @@ const tufts = Array.from({ length: 70 }, () => [random() * 900, random() * 600, 
     fill: none;
     stroke: transparent;
     stroke-width: 4;
+    transition:
+      fill 200ms ease,
+      stroke 200ms ease;
   }
 
   .animal:focus-visible {
@@ -153,6 +156,8 @@ const tufts = Array.from({ length: 70 }, () => [random() * 900, random() * 600, 
   .animal:focus-visible .halo {
     stroke: var(--ink);
     stroke-dasharray: 6 6;
+    /* Con teclado la respuesta es inmediata. */
+    transition: none;
   }
 
   .animal[data-outside] .halo {
@@ -221,19 +226,24 @@ const tufts = Array.from({ length: 70 }, () => [random() * 900, random() * 600, 
 
   .log {
     display: grid;
+    align-content: start;
     gap: 0.5rem;
     min-height: 6.5rem;
   }
 
-  .log li {
+  .log :global(li) {
     padding-left: 1rem;
     border-left: 3px solid var(--moss);
     overflow-wrap: anywhere;
   }
 
-  .log li[data-alert] {
+  .log :global(li[data-alert]) {
     border-color: var(--rust);
     font-weight: 600;
+  }
+
+  .button {
+    justify-self: start;
   }
 
   .button[hidden] {

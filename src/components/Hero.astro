@@ -84,7 +84,9 @@ const layer = {
 
   /* El nombre queda entre el cielo y los árboles; el rol, delante de todo. */
   h1 {
-    display: contents;
+    display: grid;
+    grid-row: 1 / 4;
+    grid-template-rows: subgrid;
   }
 
   .name {

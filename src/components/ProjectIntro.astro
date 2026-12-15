@@ -25,7 +25,7 @@ const { title, kind, year, lead, role, stack, repo, privateRepo } = project.data
     </div>
   </dl>
   <div class="links">
-    <a class="button" href={withBase(`/proyectos/${project.id}/`)}>Leer el caso de {title}</a>
+    <a class="button" href={withBase(`/proyectos/${project.id}/`)}>Leer el caso<span class="sr-only"> de {title}</span></a>
     {repo && <a class="code" href={repo}>Código en GitHub</a>}
     {privateRepo && <span class="note">Repositorio privado</span>}
   </div>
@@ -46,8 +46,8 @@ const { title, kind, year, lead, role, stack, repo, privateRepo } = project.data
   }
 
   h3 {
-    font-size: clamp(2.75rem, 6.4vw, 5.5rem);
-    letter-spacing: -0.055em;
+    font-size: clamp(2.125rem, 5vw, 4.5rem);
+    letter-spacing: -0.05em;
   }
 
   .lead {

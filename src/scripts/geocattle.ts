@@ -8,6 +8,7 @@ import {
   type GeoCattleState,
   type MirrorMode,
 } from '@/lib/geocattle'
+import { move, swap } from '@/scripts/motion'
 
 const COLLAR = 'COL-T3-01'
 const NEXT_ANIMAL = 'VAL-09-02'
@@ -29,39 +30,38 @@ export function mountGeoCattle(root: HTMLElement): void {
   }
 
   let state: GeoCattleState = createGeoCattleDemo()
+  const rows = new Map([[state.assignments[0]!.id, spansList.querySelector<HTMLElement>('li')!]])
   let lastResult: CollarActionResult | null = null
 
   function render() {
-    spansList!.replaceChildren(
-      ...state.assignments.map((span) => {
-        const li = document.createElement('li')
-        const closed = span.toHour !== null
-        li.className = closed ? 'span closed' : 'span active'
-        if (lastResult && !lastResult.ok && lastResult.conflictWith?.id === span.id) {
-          li.dataset.conflict = 'true'
-        }
+    const conflictId = lastResult && !lastResult.ok ? lastResult.conflictWith?.id : undefined
+    for (const [id, row] of rows) {
+      if (state.assignments.some((span) => span.id === id)) continue
+      row.remove()
+      rows.delete(id)
+    }
+    for (const span of state.assignments) {
+      const existing = rows.get(span.id)
+      // Cada vigencia conserva su fila: así se ve cuál se cerró y cuál es nueva.
+      const row = existing ?? (rows.values().next().value!.cloneNode(true) as HTMLElement)
+      const closed = span.toHour !== null
+      row.className = closed ? 'span closed' : 'span active'
+      row.removeAttribute('data-conflict')
+      row.querySelector('strong')!.textContent = `${span.collar} → ${span.animal}`
+      row.querySelector('.range')!.textContent = `[${formatSpanHour(span.fromHour)}, ${formatSpanHour(span.toHour)})`
+      row.querySelector('.badge')!.textContent = closed ? 'Cerrada' : 'Vigente'
+      if (!existing) {
+        rows.set(span.id, row)
+        spansList!.append(row)
+        move(row, { opacity: [0, 1], translate: ['0 -0.5rem', '0 0'] }, 240)
+      }
+      if (span.id === conflictId) {
+        row.dataset.conflict = 'true'
+        move(row, { translate: ['0 0', '-0.3rem 0', '0.3rem 0', '0 0'] }, 260)
+      }
+    }
 
-        const header = document.createElement('div')
-        header.className = 'span-head'
-
-        const code = document.createElement('strong')
-        code.textContent = `${span.collar} → ${span.animal}`
-
-        const range = document.createElement('span')
-        range.className = 'range'
-        range.textContent = `[${formatSpanHour(span.fromHour)}, ${formatSpanHour(span.toHour)})`
-
-        const badge = document.createElement('span')
-        badge.className = 'badge'
-        badge.textContent = closed ? 'Cerrada' : 'Vigente'
-
-        header.append(code, range)
-        li.append(header, badge)
-        return li
-      }),
-    )
-
-    outboxEl!.textContent = String(state.outboxCount)
+    swap(outboxEl!, String(state.outboxCount))
     roleHintEl!.textContent =
       state.mode === 'field'
         ? 'Rol geocattle_app con escritura en asignaciones; btree_gist impide superposiciones.'

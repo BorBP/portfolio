@@ -129,6 +129,12 @@ const { Content } = await render(project)
     overflow-wrap: anywhere;
   }
 
+  /* WCAG 2.5.8 pide al menos 24 px de alto para tocar. */
+  dd a {
+    display: inline-block;
+    min-height: 1.75rem;
+  }
+
   figure :global(img) {
     width: 100%;
     height: auto;

@@ -24,8 +24,8 @@ import { withBase } from '@/lib/paths'
     position: fixed;
     inset: max(0.75rem, env(safe-area-inset-top, 0px)) 0 auto;
     z-index: 10;
-    padding-inline: max(clamp(0.75rem, 2vw, 1.5rem), env(safe-area-inset-left, 0px))
-      max(clamp(0.75rem, 2vw, 1.5rem), env(safe-area-inset-right, 0px));
+    /* La barra termina donde termina el contenido. */
+    padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
     pointer-events: none;
   }
 
@@ -33,7 +33,7 @@ import { withBase } from '@/lib/paths'
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    max-width: 82rem;
+    max-width: 77rem;
     margin-inline: auto;
     padding: 0.375rem 0.375rem 0.375rem 1.5rem;
     border-radius: 99rem;

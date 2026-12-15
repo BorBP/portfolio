@@ -9,7 +9,6 @@ const orders = [
   { items: [[4, 'Handroll vegetariano', 3300], [2, 'Salsa adicional', 500]] },
 ] as const
 
-const tilts = [-2.5, 1.8, -1.2, 2.6]
 const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n, , price]) => sum + n * price, 0)
 ---
 
@@ -17,7 +16,7 @@ const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n
   <ol class="tickets" aria-label="Pedidos en la pantalla de cocina" tabindex="0">
     {
       orders.map((order, index) => (
-        <li class="ticket" data-ticket hidden={index > 0} style={`--tilt: ${tilts[index]}deg`}>
+        <li class="ticket" data-ticket hidden={index > 0}>
           <p class="number">Pedido {index + 1}</p>
           <ul>
             {order.items.map(([quantity, name]) => (
@@ -46,7 +45,7 @@ const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n
       </div>
     </dl>
     <div class="controls" data-controls hidden>
-      <button class="button" type="button" data-send>Enviar otra vez</button>
+      <button class="button solid" type="button" data-send>Enviar otra vez</button>
       <button class="button outline" type="button" data-next>Nuevo pedido</button>
     </div>
     <p class="status" role="status" data-status>El pedido 1 llegó a cocina.</p>
@@ -77,31 +76,30 @@ const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-  }
-
-  .tickets::before {
-    content: '';
-    position: absolute;
-    inset: 0.75rem 0 auto;
-    height: 1.125rem;
-    border-block: 1px solid rgb(0 0 0 / 0.22);
-    background: linear-gradient(#e6e8e2, #a5aaa0 55%, #cfd2ca);
+    /* Como fondo, la barra queda fija mientras las comandas se desplazan. */
+    background: linear-gradient(#b3b5b0 1px, #e6e8e2 1px, #a5aaa0 55%, #cfd2ca calc(100% - 1px), #a1a49e 0) 0 0.75rem /
+      100% 1.125rem no-repeat;
   }
 
   .ticket {
     --zig: 9px;
+    --width: clamp(14.5rem, 24vw, 17.5rem);
 
     position: relative;
-    flex: 0 0 clamp(14.5rem, 24vw, 17.5rem);
+    flex: 0 0 var(--width);
     padding: 1.5rem 1.5rem 2rem;
     overflow-wrap: anywhere;
     background: #fff;
     color: var(--ink);
-    rotate: var(--tilt);
-    transform-origin: 50% 0;
     filter: drop-shadow(0 10px 14px rgb(40 30 10 / 0.16));
     /* Borde dentado de papel de comanda. */
     mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--zig) * 2) 100%;
+  }
+
+  .ticket[data-copy] {
+    position: absolute;
+    width: var(--width);
+    pointer-events: none;
   }
 
   .ticket[hidden] {
@@ -142,14 +140,14 @@ const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n
   }
 
   .panel {
-    display: grid;
-    grid-template-columns: auto 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.25rem 2.5rem;
     align-items: end;
   }
 
   .panel .status {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
   }
 
   dl {
@@ -162,7 +160,7 @@ const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n
   }
 
   dd {
-    font-size: clamp(3.5rem, 7vw, 5.5rem);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
     font-weight: 300;
     letter-spacing: -0.06em;
     line-height: 1;
@@ -173,6 +171,10 @@ const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+  }
+
+  .controls .button {
+    white-space: nowrap;
   }
 
   .controls[hidden] {
@@ -189,21 +191,11 @@ const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n
     min-height: 3.2em;
   }
 
-  @media (max-width: 40rem) {
-    .panel {
-      grid-template-columns: 1fr;
-    }
-  }
-
   @media (min-width: 64rem) {
     /* Desde la columna derecha hasta el borde de la pantalla. */
     .tickets {
       margin-inline: 0 calc((min(100vw, 84rem) - 100vw) / 2 - var(--gutter));
       padding-left: 0;
-    }
-
-    .tickets::before {
-      left: -2rem;
     }
   }
 </style>

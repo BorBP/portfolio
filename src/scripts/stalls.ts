@@ -1,4 +1,5 @@
-import { formatPesos, stallOrder } from '@/lib/market'
+import { formatPesos, shipsFree, stallOrder } from '@/lib/market'
+import { swap } from '@/scripts/motion'
 
 const MAX_UNITS = 3
 
@@ -15,11 +16,15 @@ export function mountStalls(root: HTMLElement): void {
       const order = stallOrder(Number(stall.dataset.price), quantity)
       const write = (selector: string, text: string) => {
         const node = stall.querySelector(selector)
-        if (node) node.textContent = text
+        if (node) swap(node, text)
       }
-      write('[data-quantity]', String(quantity))
+      // La cantidad responde al clic sin animación; se anima lo que cambia como consecuencia.
+      stall.querySelector('[data-quantity]')!.textContent = String(quantity)
       write('[data-subtotal]', formatPesos(order.subtotal))
       write('[data-shipping]', formatPesos(order.shipping))
+      const free = shipsFree(order.subtotal)
+      write('[data-shipping-label]', free ? 'Despacho gratis' : 'Despacho')
+      stall.toggleAttribute('data-free', free)
       write('[data-total]', formatPesos(order.total))
       stall.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = quantity === 0
       stall.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = quantity === MAX_UNITS
