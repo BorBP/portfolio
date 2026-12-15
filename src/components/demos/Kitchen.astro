@@ -75,6 +75,7 @@ const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n
     padding: 1.75rem var(--gutter) 1rem;
     margin-inline: calc(50% - 50vw);
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
 
@@ -93,6 +94,7 @@ const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n
     position: relative;
     flex: 0 0 clamp(14.5rem, 24vw, 17.5rem);
     padding: 1.5rem 1.5rem 2rem;
+    overflow-wrap: anywhere;
     background: #fff;
     color: var(--ink);
     rotate: var(--tilt);
@@ -132,6 +134,11 @@ const total = (items: (typeof orders)[number]['items']) => items.reduce((sum, [n
     margin-top: 1rem;
     padding-top: 0.75rem;
     border-top: 1px dashed #c4c7bd;
+  }
+
+  .total strong {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
   }
 
   .panel {

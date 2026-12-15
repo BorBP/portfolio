@@ -133,7 +133,6 @@ const tufts = Array.from({ length: 70 }, () => [random() * 900, random() * 600, 
   .animal {
     touch-action: none;
     cursor: grab;
-    outline: none;
   }
 
   .animal:active {
@@ -144,6 +143,11 @@ const tufts = Array.from({ length: 70 }, () => [random() * 900, random() * 600, 
     fill: none;
     stroke: transparent;
     stroke-width: 4;
+  }
+
+  .animal:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 6px;
   }
 
   .animal:focus-visible .halo {
@@ -212,6 +216,7 @@ const tufts = Array.from({ length: 70 }, () => [random() * 900, random() * 600, 
     display: grid;
     gap: 1rem;
     align-content: start;
+    min-width: 0;
   }
 
   .log {
@@ -223,6 +228,7 @@ const tufts = Array.from({ length: 70 }, () => [random() * 900, random() * 600, 
   .log li {
     padding-left: 1rem;
     border-left: 3px solid var(--moss);
+    overflow-wrap: anywhere;
   }
 
   .log li[data-alert] {
