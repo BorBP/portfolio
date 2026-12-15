@@ -10,7 +10,7 @@ status: Candidato probado. Falta usarlo en un restaurante real
 stack: [Fastify, PostgreSQL, Zod, Electron, React, Docker]
 cover: ../../assets/projects/copiloto.png
 coverAlt: Tablero de cocina de Copiloto Digital con un pedido de prueba en la columna Entregado
-privateRepo: true
+repo: https://github.com/BorBP/copiloto-digital
 ---
 
 ## Qué hace
