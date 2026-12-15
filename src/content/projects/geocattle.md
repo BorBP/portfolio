@@ -5,7 +5,7 @@ year: 2026
 kind: Supervisión ganadera multipredio con telemetría LoRa y modo espejo
 lead: Geocercas en PostGIS, recepción de collares por radio LoRa o USB y un modo espejo que deja operar la web sin exponer la base del campo.
 role: Modo espejo, API, reportes y registro de collares por USB
-team: Tres personas (62 de 75 commits propios)
+team: Dos personas (más del 80% de los commits son míos)
 status: Prototipo funcional con ensayo físico LoRa P2P y suite QA en PostGIS
 stack: [FastAPI, PostgreSQL, PostGIS, React, TypeScript, Leaflet, Docker]
 cover: ../../assets/projects/geocattle.png
@@ -17,7 +17,7 @@ repo: https://github.com/noagame/GeoCattle
 
 Administra varios predios con roles por membresía, fichas sanitarias, reportes del rebaño y telemetría de collares GPS y sensores. Funciona tanto en un computador local conectado por USB a placas LoRa en el campo como desde una réplica web accesible por internet.
 
-Lo hicimos entre tres. Fabián partió el proyecto y diseñó el modelo de datos, de donde vienen las tres primeras decisiones de abajo. Yo hice el modo espejo, los reportes en Excel y CSV, el registro de collares por USB y buena parte de la API y la interfaz.
+Lo hicimos entre dos. Fabián partió el proyecto y diseñó el modelo de datos, de donde vienen las tres primeras decisiones de abajo. Yo hice el modo espejo, los reportes en Excel y CSV, el registro de collares por USB y buena parte de la API y la interfaz.
 
 ## Decisiones
 

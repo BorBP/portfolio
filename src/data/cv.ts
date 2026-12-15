@@ -21,13 +21,13 @@ export const cv = {
   projects: [
     {
       name: 'GeoCattle',
-      kind: 'supervisión de ganado con collares GPS (equipo de 3)',
+      kind: 'supervisión de ganado con collares GPS (equipo de 2)',
       period: 'oct. 2026 - dic. 2026',
       link: 'https://github.com/noagame/GeoCattle',
       bullets: [
         'Desarrollé el modo espejo: el computador del campo publica sus datos en la web y los cambios hechos a distancia esperan en una cola hasta que los aplica.',
         'Agregué el registro de collares por USB y los reportes del predio en Excel y CSV.',
-        'Escribí 62 de los 75 commits del repositorio, que corre 324 pruebas de backend en integración continua.',
+        'Escribí más del 80 % de los commits. El backend corre más de 300 pruebas en integración continua.',
       ],
       stack: 'Python, FastAPI, PostgreSQL, PostGIS, React, TypeScript, Docker',
     },
@@ -35,11 +35,11 @@ export const cv = {
       name: 'Copiloto Digital',
       kind: 'pedidos y cocina para restaurantes (equipo de 3)',
       period: 'oct. 2026 - dic. 2026',
-      link: null,
+      link: 'https://github.com/BorBP/copiloto-digital',
       bullets: [
         'Construí la API y la base de datos: sesiones, roles, catálogo, pedidos y estados de cocina.',
         'Evité pedidos duplicados con claves de idempotencia: si se corta la red, el reintento devuelve el mismo pedido.',
-        'Corregí cinco hallazgos de una revisión de seguridad y dejé 315 pruebas automáticas.',
+        'Corregí cinco hallazgos de seguridad. El proyecto corre 326 pruebas en integración continua.',
       ],
       stack: 'TypeScript, Node.js, Fastify, PostgreSQL, Zod, Docker',
     },
