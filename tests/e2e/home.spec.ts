@@ -116,6 +116,7 @@ test('private projects never link to their repository', async ({ page }) => {
 test('projects with a live demo link to it from the list and from the case', async ({ page }) => {
   const demos = {
     vitrina: 'https://vitrina-araucania.vercel.app',
+    geocattle: 'https://geocattle.vercel.app',
     camport: 'https://camport-demo.vercel.app',
     copiloto: 'https://copiloto-digital.vercel.app',
   }

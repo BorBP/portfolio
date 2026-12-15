@@ -2,7 +2,7 @@
 title: GeoCattle
 order: 2
 year: 2026
-kind: Supervisión de ganado con collares GPS
+kind: Proyecto de título, supervisión de ganado con collares GPS
 lead: Muestra dónde está el ganado y sigue funcionando en el campo aunque se corte internet. La web consulta y propone cambios sin exponer la base del predio.
 role: Modo espejo, API, reportes y registro de collares por USB
 team: Dos personas (más del 80% de los commits son míos)
@@ -10,14 +10,15 @@ status: Prototipo funcional con ensayo físico LoRa P2P y suite QA en PostGIS
 stack: [FastAPI, PostgreSQL, PostGIS, React, TypeScript, Leaflet, Docker]
 cover: ../../assets/projects/geocattle.png
 coverAlt: Panel de dueño de GeoCattle con resumen de animales, mapa del predio en OpenStreetMap y menú de sectores, collares y alertas
-repo: https://github.com/noagame/GeoCattle
+repo: https://github.com/BorBP/GeoCattle
+demo: https://geocattle.vercel.app
 ---
 
 ## Qué hace
 
 Administra varios predios con roles por membresía, fichas sanitarias, reportes del rebaño y telemetría de collares GPS y sensores. Funciona tanto en un computador local conectado por USB a placas LoRa en el campo como desde una réplica web accesible por internet.
 
-Lo hicimos entre dos. Fabián partió el proyecto y diseñó el modelo de datos, de donde vienen las tres primeras decisiones de abajo. Yo hice el modo espejo, los reportes en Excel y CSV, el registro de collares por USB y buena parte de la API y la interfaz.
+Es mi proyecto de título y lo hicimos entre dos. Fabián partió el proyecto y diseñó el modelo de datos, de donde vienen las tres primeras decisiones de abajo. Yo hice el modo espejo, los reportes en Excel y CSV, el registro de collares por USB y buena parte de la API y la interfaz.
 
 ## Decisiones
 
