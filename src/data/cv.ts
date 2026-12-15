@@ -21,9 +21,9 @@ export const cv = {
   projects: [
     {
       name: 'GeoCattle',
-      kind: 'supervisión de ganado con collares GPS (equipo de 2)',
+      kind: 'proyecto de título, supervisión de ganado con collares GPS (equipo de 2)',
       period: 'oct. 2026 - dic. 2026',
-      link: 'https://github.com/noagame/GeoCattle',
+      link: 'https://github.com/BorBP/GeoCattle',
       bullets: [
         'Desarrollé el modo espejo: el computador del campo publica sus datos en la web y los cambios hechos a distancia esperan en una cola hasta que los aplica.',
         'Agregué el registro de collares por USB y los reportes del predio en Excel y CSV.',
